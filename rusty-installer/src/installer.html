@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<title>Installatie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #111114;
+    color: #f2f2f5;
+    font-family: "DM Sans", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+  .rusty-topbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 8px;
+    background: #111114;
+  }
+  .drag-spacer { flex: 1; height: 100%; }
+  .rusty-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.8);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+    flex-shrink: 0;
+  }
+  .rusty-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .rusty-btn:hover { background: rgba(255, 255, 255, 0.10); color: #ffffff; }
+  .rusty-btn-close:hover { background: #e5484d; color: #ffffff; }
+
+  .content {
+    height: calc(100vh - 48px);
+    padding: 26px 28px 26px;
+    background: #070708;
+    border-top: 1px solid #202021;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .settings-group {
+    background: #070708;
+    border: 1px solid #202021;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 18px;
+    font-size: 13px;
+    border-bottom: 1px solid #1b1b20;
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-row span { color: #8b8b98; flex-shrink: 0; }
+  .settings-row strong { font-weight: 500; text-align: right; word-break: break-all; }
+  .switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 44px;
+    height: 24px;
+    border-radius: 9999px;
+    background: #26262e;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 160ms ease;
+  }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .switch-knob {
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #ffffff;
+    transform: translateX(3px);
+    transition: transform 160ms ease;
+  }
+  .switch:has(input:checked) { background: #3b82f6; }
+  .switch:has(input:checked) .switch-knob { transform: translateX(23px); }
+
+  .status {
+    padding: 10px 16px;
+    border-radius: 9999px;
+    font-size: 13px;
+    display: none;
+  }
+  .status.ok { display: block; background: rgba(48, 164, 108, 0.12); border: 1px solid #30a46c; color: #7ee2b8; }
+  .status.err { display: block; background: rgba(229, 72, 77, 0.12); border: 1px solid #e5484d; color: #ff9c9e; }
+  .spacer { flex: 1; }
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .btn {
+    height: 36px;
+    padding: 0 18px;
+    border-radius: 9999px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    white-space: nowrap;
+  }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+  .btn-primary {
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #ffffff;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #e5e5e8; border-color: #e5e5e8; }
+  .btn-danger {
+    background: transparent;
+    color: #ff9c9e;
+    border: 1px solid rgba(229, 72, 77, 0.5);
+  }
+  .btn-danger:hover {
+    background: #e5484d;
+    border-color: #e5484d;
+    color: #ffffff;
+  }
+  .btn-danger.solid {
+    background: #e5484d;
+    border-color: #e5484d;
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .btn-danger.solid:hover {
+    background: #f25a5e;
+    border-color: #f25a5e;
+  }
+</style>
+</head>
+<body>
+  <header class="rusty-topbar" id="drag">
+    <div class="drag-spacer"></div>
+    <button class="rusty-btn rusty-btn-close" id="btn-close" aria-label="Sluiten">
+      <svg viewBox="0 0 24 24"><path d="M6.5 6.5L17.5 17.5" /><path d="M17.5 6.5L6.5 17.5" /></svg>
+    </button>
+  </header>
+
+  <main class="content">
+    <h1 id="app-name">Installatie</h1>
+    <div class="settings-group">
+      <div class="settings-row"><span>Auteur</span><strong id="app-author">—</strong></div>
+      <div class="settings-row"><span>Website</span><strong id="app-url">—</strong></div>
+      <div class="settings-row"><span>Status</span><strong id="app-state">Niet geïnstalleerd</strong></div>
+      <div class="settings-row"><span>Doelmap</span><strong id="app-dest">%LOCALAPPDATA%\Programs\RustyWeb</strong></div>
+      <div class="settings-row" id="desktop-shortcut-row">
+        <span>Snelkoppeling op Bureaublad</span>
+        <label class="switch" aria-label="Snelkoppeling op Bureaublad">
+          <input type="checkbox" id="desktop-shortcut" />
+          <span class="switch-knob"></span>
+        </label>
+      </div>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="spacer"></div>
+    <div class="actions">
+      <button class="btn btn-danger" id="btn-uninstall" style="display:none;">Verwijderen</button>
+      <button class="btn btn-primary" id="btn-install">Installeren</button>
+      <button class="btn btn-primary" id="btn-launch" style="display:none;">App starten</button>
+    </div>
+  </main>
+
+<script>
+  const send = (p) => window.ipc.postMessage(JSON.stringify(p));
+  document.getElementById('drag').addEventListener('mousedown', (e) => {
+    if (e.button === 0 && !e.target.closest('button')) send({ cmd: 'drag' });
+  });
+  document.getElementById('btn-close').addEventListener('click', () => send({ cmd: 'close' }));
+  document.getElementById('btn-install').addEventListener('click', () => {
+    const btn = document.getElementById('btn-install');
+    btn.disabled = true;
+    btn.textContent = 'Bezig...';
+    const desktop_shortcut = !!document.getElementById('desktop-shortcut').checked;
+    send({ cmd: 'install', desktop_shortcut });
+  });
+  document.getElementById('btn-uninstall').addEventListener('click', () => {
+    const btn = document.getElementById('btn-uninstall');
+    btn.disabled = true;
+    btn.textContent = 'Verwijderen...';
+    send({ cmd: 'uninstall' });
+  });
+  document.getElementById('btn-launch').addEventListener('click', () => send({ cmd: 'launch' }));
+
+  let isUninstallOnly = false;
+
+  window.__rustySetupInit = (info) => {
+    isUninstallOnly = !!info.uninstall_only;
+    document.getElementById('app-name').textContent = info.uninstall_only ? info.name + ' verwijderen' : info.name;
+    document.getElementById('app-author').textContent = info.author || 'Rusty Web';
+    document.getElementById('app-url').textContent = info.url || '—';
+    document.getElementById('app-dest').textContent = info.dest;
+
+    const installBtn = document.getElementById('btn-install');
+    const uninstallBtn = document.getElementById('btn-uninstall');
+    if (info.uninstall_only) {
+      document.getElementById('app-state').textContent = 'Geïnstalleerd';
+      document.getElementById('desktop-shortcut-row').style.display = 'none';
+      installBtn.style.display = 'none';
+      uninstallBtn.style.display = 'inline-flex';
+      uninstallBtn.classList.add('solid');
+    } else if (info.already_installed) {
+      document.getElementById('app-state').textContent = 'Geïnstalleerd';
+      installBtn.textContent = 'Updaten';
+      uninstallBtn.style.display = 'inline-flex';
+    }
+  };
+
+  window.__rustySetupDone = (ok, msg, mode) => {
+    const el = document.getElementById('status');
+    el.className = 'status ' + (ok ? 'ok' : 'err');
+    el.textContent = msg;
+    const installBtn = document.getElementById('btn-install');
+    const uninstallBtn = document.getElementById('btn-uninstall');
+    const launchBtn = document.getElementById('btn-launch');
+
+    if (mode === 'uninstall') {
+      uninstallBtn.disabled = false;
+      uninstallBtn.textContent = 'Verwijderen';
+      if (ok) {
+        uninstallBtn.style.display = 'none';
+        launchBtn.style.display = 'none';
+        document.getElementById('app-state').textContent = 'Verwijderd';
+        if (!isUninstallOnly) {
+          installBtn.style.display = 'inline-flex';
+          installBtn.disabled = false;
+          installBtn.textContent = 'Installeren';
+        }
+      }
+      return;
+    }
+    if (ok) {
+      installBtn.style.display = 'none';
+      launchBtn.style.display = 'inline-flex';
+      uninstallBtn.style.display = 'inline-flex';
+      document.getElementById('app-state').textContent = 'Geïnstalleerd';
+    } else {
+      installBtn.disabled = false;
+      installBtn.textContent = 'Opnieuw proberen';
+    }
+  };
+  send({ cmd: 'ready' });
+</script>
+</body>
+</html>

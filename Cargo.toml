@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = [
+    "rusty-core",
+    "rusty-runtime",
+    "rusty-installer",
+    "rusty-cli",
+    "mica-setup",
+]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+authors = ["Rusty Web"]
+license = "MIT"

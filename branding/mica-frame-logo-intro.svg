@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <style>
+    .mf-in-bag {
+      opacity: 0;
+      transform-origin: 128px 150px;
+      animation: mf-in-bag 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .mf-in-anchor {
+      opacity: 0;
+      transform-origin: 98px 92px;
+      animation: mf-in-dot 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards;
+    }
+    .mf-in-handle-front {
+      opacity: 0;
+      stroke-dasharray: 88;
+      stroke-dashoffset: 88;
+      animation: mf-in-handle-front 0.24s cubic-bezier(0.4, 0, 1, 1) 0.22s forwards;
+    }
+    .mf-in-handle-back {
+      opacity: 0;
+      stroke-dasharray: 72;
+      stroke-dashoffset: 72;
+      animation: mf-in-handle-back 0.22s cubic-bezier(0, 0, 0.2, 1) 0.44s forwards;
+    }
+    .mf-in-dot-1 {
+      opacity: 0;
+      transform-origin: 176px 86px;
+      animation: mf-in-dot 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
+    }
+    .mf-in-dot-2 {
+      opacity: 0;
+      transform-origin: 192px 86px;
+      animation: mf-in-dot 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.34s forwards;
+    }
+    .mf-in-dot-3 {
+      opacity: 0;
+      transform-origin: 208px 86px;
+      animation: mf-in-dot 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.40s forwards;
+    }
+    .mf-in-frame {
+      stroke-dasharray: 230;
+      stroke-dashoffset: 230;
+      transform-origin: 128px 166px;
+      animation:
+        mf-in-frame-draw 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards,
+        mf-in-frame-catch 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+    }
+    .mf-in-arrow {
+      opacity: 0;
+      transform-origin: 128px 148px;
+      animation: mf-in-arrow 0.40s cubic-bezier(0.16, 1, 0.3, 1) 0.62s forwards;
+    }
+
+    @keyframes mf-in-bag {
+      0%   { opacity: 0; transform: translateY(14px) scale(0.9); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes mf-in-handle-front {
+      0%   { opacity: 0; stroke-dashoffset: 88; }
+      2%   { opacity: 1; }
+      100% { opacity: 1; stroke-dashoffset: 0; }
+    }
+    @keyframes mf-in-handle-back {
+      0%   { opacity: 0; stroke-dashoffset: 72; }
+      2%   { opacity: 1; }
+      100% { opacity: 1; stroke-dashoffset: 0; }
+    }
+    @keyframes mf-in-dot {
+      0%   { opacity: 0; transform: scale(0.4); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes mf-in-frame-draw {
+      0%   { stroke-dashoffset: 230; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes mf-in-frame-catch {
+      0%   { transform: translateY(0); }
+      45%  { transform: translateY(3px); }
+      100% { transform: translateY(0); }
+    }
+    @keyframes mf-in-arrow {
+      0%   { opacity: 0; transform: translateY(-18px); }
+      65%  { opacity: 1; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mf-in-bag, .mf-in-anchor, .mf-in-handle-back, .mf-in-handle-front,
+      .mf-in-dot-1, .mf-in-dot-2, .mf-in-dot-3,
+      .mf-in-frame, .mf-in-arrow {
+        animation: none;
+        opacity: 1;
+        stroke-dashoffset: 0;
+        transform: none;
+      }
+    }
+  </style>
+
+  <defs>
+    <linearGradient id="mfi-handle" x1="98" y1="24" x2="158" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C8D2E2" />
+      <stop offset="50%" stop-color="#8D98AA" />
+      <stop offset="100%" stop-color="#4F5868" />
+    </linearGradient>
+    <linearGradient id="mfi-bag" x1="28" y1="68" x2="228" y2="228" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#383E4A" />
+      <stop offset="65%" stop-color="#292E38" />
+      <stop offset="100%" stop-color="#1E222A" />
+    </linearGradient>
+    <linearGradient id="mfi-arrow" x1="128" y1="118" x2="128" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAF0FA" />
+      <stop offset="100%" stop-color="#9AA6BA" />
+    </linearGradient>
+  </defs>
+
+  <!-- Right half of handle BEHIND the bag (draws seamlessly after left half) -->
+  <path class="mf-in-handle-back" d="M128 24 C144.569 24 158 37.4315 158 54 V76"
+        stroke="url(#mfi-handle)" stroke-width="11" stroke-linecap="round" />
+
+  <!-- Borderless dark Mica bag + topbar -->
+  <g class="mf-in-bag">
+    <path d="M42 68 H214 A14 14 0 0 1 228 82 V188 A40 40 0 0 1 188 228 H68 A40 40 0 0 1 28 188 V82 A14 14 0 0 1 42 68 Z"
+          fill="url(#mfi-bag)" />
+    <path d="M42 68 H214 A14 14 0 0 1 228 82 V104 H28 V82 A14 14 0 0 1 42 68 Z"
+          fill="#FFFFFF" fill-opacity="0.06" />
+  </g>
+
+  <!-- Subtle window dots (RIGHT) -->
+  <circle class="mf-in-dot-1" cx="176" cy="86" r="4.5" fill="#FFFFFF" fill-opacity="0.24" />
+  <circle class="mf-in-dot-2" cx="192" cy="86" r="4.5" fill="#FFFFFF" fill-opacity="0.38" />
+  <circle class="mf-in-dot-3" cx="208" cy="86" r="4.5" fill="#FFFFFF" fill-opacity="0.55" />
+
+  <!-- Left half of handle FRONT of the bag (anchor + stroke-draw up) -->
+  <circle class="mf-in-anchor" cx="98" cy="92" r="8" fill="#14181F" fill-opacity="0.55" />
+  <path class="mf-in-handle-front" d="M98 92 V54 C98 37.4315 111.431 24 128 24"
+        stroke="url(#mfi-handle)" stroke-width="11" stroke-linecap="round" />
+
+  <!-- Open Mica Frame drawing itself in -->
+  <path class="mf-in-frame"
+        d="M110 136 H100 A12 12 0 0 0 88 148 V184 A12 12 0 0 0 100 196 H156 A12 12 0 0 0 168 184 V148 A12 12 0 0 0 156 136 H146"
+        stroke="#C8D2E2" stroke-opacity="0.78" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Download arrow landing into frame -->
+  <path class="mf-in-arrow"
+        d="M128 118 V168 M112 152 L128 168 L144 152"
+        stroke="url(#mfi-arrow)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

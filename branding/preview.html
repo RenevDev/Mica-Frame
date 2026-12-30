@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Loading mode (loop) */
+    .mode-loading .mf-arrow {
+      animation: mf-load-arrow 1.8s cubic-bezier(0.32, 0, 0.2, 1) infinite;
+      transform-origin: 128px 148px;
+    }
+    .mode-loading .mf-frame {
+      animation: mf-load-frame 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      transform-origin: 128px 166px;
+    }
+    .mode-loading .mf-dot-1 { animation: mf-load-dot 1.8s ease-in-out infinite 0.00s; }
+    .mode-loading .mf-dot-2 { animation: mf-load-dot 1.8s ease-in-out infinite 0.20s; }
+    .mode-loading .mf-dot-3 { animation: mf-load-dot 1.8s ease-in-out infinite 0.40s; }
+
+    @keyframes mf-load-arrow {
+      0%   { transform: translateY(-12px); opacity: 0; }
+      20%  { opacity: 1; }
+      52%  { transform: translateY(5px); opacity: 1; }
+      78%  { transform: translateY(14px); opacity: 0; }
+      100% { transform: translateY(-12px); opacity: 0; }
+    }
+    @keyframes mf-load-frame {
+      0%, 34%  { transform: translateY(0px); stroke-opacity: 0.78; }
+      52%      { transform: translateY(2.5px); stroke-opacity: 1; }
+      74%, 100%{ transform: translateY(0px); stroke-opacity: 0.78; }
+    }
+    @keyframes mf-load-dot {
+      0%, 100% { opacity: 0.35; }
+      35%      { opacity: 1; }
+      70%      { opacity: 0.35; }
+    }
+
+    /* Intro mode (plays once, seamless handle stroke-draw) */
+    .mode-intro .mf-bag {
+      opacity: 0;
+      transform-origin: 128px 150px;
+      animation: mf-in-bag 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .mode-intro .mf-anchor {
+      opacity: 0;
+      transform-origin: 98px 92px;
+      animation: mf-in-dot 0.22s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards;
+    }
+    .mode-intro .mf-handle-front {
+      opacity: 0;
+      stroke-dasharray: 88;
+      stroke-dashoffset: 88;
+      animation: mf-in-handle-front 0.24s cubic-bezier(0.4, 0, 1, 1) 0.22s forwards;
+    }
+    .mode-intro .mf-handle-back {
+      opacity: 0;
+      stroke-dasharray: 72;
+      stroke-dashoffset: 72;
+      animation: mf-in-handle-back 0.22s cubic-bezier(0, 0, 0.2, 1) 0.44s forwards;
+    }
+    .mode-intro .mf-dot-1 {
+      opacity: 0;
+      transform-origin: 176px 86px;
+      animation: mf-in-dot 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
+    }
+    .mode-intro .mf-dot-2 {
+      opacity: 0;
+      transform-origin: 192px 86px;
+      animation: mf-in-dot 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.34s forwards;
+    }
+    .mode-intro .mf-dot-3 {
+      opacity: 0;
+      transform-origin: 208px 86px;
+      animation: mf-in-dot 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.40s forwards;
+    }
+    .mode-intro .mf-frame {
+      stroke-dasharray: 230;
+      stroke-dashoffset: 230;
+      transform-origin: 128px 166px;
+      animation:
+        mf-in-frame-draw 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards,
+        mf-in-frame-catch 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+    }
+    .mode-intro .mf-arrow {
+      opacity: 0;
+      transform-origin: 128px 148px;
+      animation: mf-in-arrow 0.40s cubic-bezier(0.16, 1, 0.3, 1) 0.62s forwards;
+    }
+
+    @keyframes mf-in-bag {
+      0%   { opacity: 0; transform: translateY(14px) scale(0.9); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes mf-in-handle-front {
+      0%   { opacity: 0; stroke-dashoffset: 88; }
+      2%   { opacity: 1; }
+      100% { opacity: 1; stroke-dashoffset: 0; }
+    }
+    @keyframes mf-in-handle-back {
+      0%   { opacity: 0; stroke-dashoffset: 72; }
+      2%   { opacity: 1; }
+      100% { opacity: 1; stroke-dashoffset: 0; }
+    }
+    @keyframes mf-in-dot {
+      0%   { opacity: 0; transform: scale(0.4); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes mf-in-frame-draw {
+      0%   { stroke-dashoffset: 230; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes mf-in-frame-catch {
+      0%   { transform: translateY(0); }
+      45%  { transform: translateY(3px); }
+      100% { transform: translateY(0); }
+    }
+    @keyframes mf-in-arrow {
+      0%   { opacity: 0; transform: translateY(-18px); }
+      65%  { opacity: 1; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3 min-w-0">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="min-w-0">
+        <div class="text-sm font-semibold">Mica Frame — Logo Preview</div>
+        <div id="statusText" class="text-xs text-[var(--muted-foreground)]">Modus: Statisch</div>
+      </div>
+      <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs shrink-0">
+        <button id="btnDark" type="button" class="px-2.5 py-1 rounded-md font-medium transition">Donker</button>
+        <button id="btnLight" type="button" class="px-2.5 py-1 rounded-md font-medium transition">Licht</button>
+      </div>
+    </div>
+
+    <!-- Single central logo stage -->
+    <div id="stage" class="rounded-xl border border-[var(--card-border)] py-10 flex items-center justify-center transition-colors">
+      <svg id="logoSvg" class="w-40 h-40 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+        <defs>
+          <linearGradient id="mf-handle" x1="98" y1="24" x2="158" y2="92" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#C8D2E2" />
+            <stop offset="50%" stop-color="#8D98AA" />
+            <stop offset="100%" stop-color="#4F5868" />
+          </linearGradient>
+          <linearGradient id="mf-bag" x1="28" y1="68" x2="228" y2="228" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#383E4A" />
+            <stop offset="65%" stop-color="#292E38" />
+            <stop offset="100%" stop-color="#1E222A" />
+          </linearGradient>
+          <linearGradient id="mf-arrow" x1="128" y1="118" x2="128" y2="170" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#EAF0FA" />
+            <stop offset="100%" stop-color="#9AA6BA" />
+          </linearGradient>
+        </defs>
+
+        <!-- Right half of handle BEHIND the bag -->
+        <path class="mf-handle-back" d="M128 24 C144.569 24 158 37.4315 158 54 V76"
+              stroke="url(#mf-handle)" stroke-width="11" stroke-linecap="round" />
+
+        <!-- Borderless dark Mica bag + topbar -->
+        <g class="mf-bag">
+          <path d="M42 68 H214 A14 14 0 0 1 228 82 V188 A40 40 0 0 1 188 228 H68 A40 40 0 0 1 28 188 V82 A14 14 0 0 1 42 68 Z"
+                fill="url(#mf-bag)" />
+          <path d="M42 68 H214 A14 14 0 0 1 228 82 V104 H28 V82 A14 14 0 0 1 42 68 Z"
+                fill="#FFFFFF" fill-opacity="0.06" />
+        </g>
+
+        <!-- Subtle window dots (RIGHT) -->
+        <circle class="mf-dot-1" cx="176" cy="86" r="4.5" fill="#FFFFFF" fill-opacity="0.24" />
+        <circle class="mf-dot-2" cx="192" cy="86" r="4.5" fill="#FFFFFF" fill-opacity="0.38" />
+        <circle class="mf-dot-3" cx="208" cy="86" r="4.5" fill="#FFFFFF" fill-opacity="0.55" />
+
+        <!-- Left half of handle FRONT of the bag -->
+        <circle class="mf-anchor" cx="98" cy="92" r="8" fill="#14181F" fill-opacity="0.55" />
+        <path class="mf-handle-front" d="M98 92 V54 C98 37.4315 111.431 24 128 24"
+              stroke="url(#mf-handle)" stroke-width="11" stroke-linecap="round" />
+
+        <!-- Open Mica Frame -->
+        <path class="mf-frame"
+              d="M110 136 H100 A12 12 0 0 0 88 148 V184 A12 12 0 0 0 100 196 H156 A12 12 0 0 0 168 184 V148 A12 12 0 0 0 156 136 H146"
+              stroke="#C8D2E2" stroke-opacity="0.78" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- Download arrow -->
+        <path class="mf-arrow"
+              d="M128 118 V168 M112 152 L128 168 L144 152"
+              stroke="url(#mf-arrow)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+
+    <!-- Control bar -->
+    <div class="flex flex-wrap items-center justify-center gap-2">
+      <button id="btnIntro" type="button" class="px-3.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium hover:opacity-90 transition">
+        Intro afspelen
+      </button>
+      <button id="btnLoading" type="button" class="px-3.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium hover:opacity-90 transition">
+        Inladen starten
+      </button>
+      <button id="btnStatic" type="button" class="px-3.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium hover:opacity-90 transition">
+        Statisch
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const logoSvg = document.getElementById('logoSvg');
+    const statusText = document.getElementById('statusText');
+    const btnIntro = document.getElementById('btnIntro');
+    const btnLoading = document.getElementById('btnLoading');
+    const btnStatic = document.getElementById('btnStatic');
+    const btnDark = document.getElementById('btnDark');
+    const btnLight = document.getElementById('btnLight');
+
+    let currentMode = 'static'; // 'static' | 'loading' | 'intro'
+
+    function updateButtons() {
+      const loading = currentMode === 'loading';
+      btnLoading.textContent = loading ? 'Inladen stoppen' : 'Inladen starten';
+
+      [
+        [btnIntro, currentMode === 'intro'],
+        [btnLoading, currentMode === 'loading'],
+        [btnStatic, currentMode === 'static']
+      ].forEach(([btn, active]) => {
+        btn.style.backgroundColor = active ? 'var(--primary)' : 'var(--card)';
+        btn.style.color = active ? 'var(--primary-foreground)' : 'var(--foreground)';
+        btn.style.borderColor = active ? 'var(--primary)' : 'var(--border)';
+      });
+
+      const labels = {
+        static: 'Modus: Statisch (mica-frame-logo.svg)',
+        loading: 'Modus: Inlaadanimatie (1.8s loop)',
+        intro: 'Modus: Intro-animatie (1× · naadloos handvat)'
+      };
+      statusText.textContent = labels[currentMode];
+    }
+
+    function setMode(mode) {
+      logoSvg.classList.remove('mode-intro', 'mode-loading');
+      void logoSvg.getBoundingClientRect();
+      currentMode = mode;
+      if (mode === 'intro') logoSvg.classList.add('mode-intro');
+      if (mode === 'loading') logoSvg.classList.add('mode-loading');
+      updateButtons();
+    }
+
+    btnIntro.addEventListener('click', () => setMode('intro'));
+    btnLoading.addEventListener('click', () => setMode(currentMode === 'loading' ? 'static' : 'loading'));
+    btnStatic.addEventListener('click', () => setMode('static'));
+
+    function setPreviewMode(mode) {
+      const dark = mode === 'dark';
+      stage.style.backgroundColor = dark ? '#1C1F26' : '#F3F4F6';
+      btnDark.style.backgroundColor = dark ? 'var(--primary)' : 'transparent';
+      btnDark.style.color = dark ? 'var(--primary-foreground)' : 'var(--muted-foreground)';
+      btnLight.style.backgroundColor = !dark ? 'var(--primary)' : 'transparent';
+      btnLight.style.color = !dark ? 'var(--primary-foreground)' : 'var(--muted-foreground)';
+    }
+
+    btnDark.addEventListener('click', () => setPreviewMode('dark'));
+    btnLight.addEventListener('click', () => setPreviewMode('light'));
+
+    setPreviewMode('dark');
+    setMode('intro');
+  </script>
+</body>
+</html>

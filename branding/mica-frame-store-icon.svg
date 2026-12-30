@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="none">
+  <!-- Right half of handle behind bag -->
+  <path d="M8 1.5 C9.38 1.5 10.5 2.62 10.5 4 V5"
+        stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+  <!-- Rounded Mica bag (no topbar line) -->
+  <path d="M3 5 H13 A1.2 1.2 0 0 1 14.2 6.2 V11.2 A3 3 0 0 1 11.2 14.2 H4.8 A3 3 0 0 1 1.8 11.2 V6.2 A1.2 1.2 0 0 1 3 5 Z"
+        stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Left half of handle in front of bag -->
+  <path d="M5.5 6.8 V4 C5.5 2.62 6.62 1.5 8 1.5"
+        stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+</svg>

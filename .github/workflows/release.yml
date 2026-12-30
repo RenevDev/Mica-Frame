@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Rust binaries
+        run: cargo build --release --workspace
+
+      - name: Build Mica Frame Studio (win-x64 Release)
+        run: dotnet build RustyStudio/RustyStudio.csproj -c Release -p:Platform=x64 -r win-x64
+
+      - name: Pack Installer
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $ver = $tag.TrimStart("v")
+          ./build-installer.ps1
+          $defaultExe = "dist/MicaFrame-Setup-2.0.2.exe"
+          $targetExe  = "dist/MicaFrame-Setup-$ver.exe"
+          if ((Test-Path $defaultExe) -and ($defaultExe -ne $targetExe)) {
+            Move-Item $defaultExe $targetExe -Force
+          }
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $ver = $tag.TrimStart("v")
+          $isPre = $tag -match "-dev|-beta|-alpha|-rc"
+          $asset = "dist/MicaFrame-Setup-$ver.exe"
+          $args = @("release", "create", $tag, $asset, "--title", "Mica Frame $tag", "--generate-notes")
+          if ($isPre) { $args += "--prerelease" }
+          gh @args
