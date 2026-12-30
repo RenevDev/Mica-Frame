@@ -81,7 +81,24 @@ public static class UpdateService
             var asset = rel.Assets.FirstOrDefault(a =>
                 a.Name.StartsWith("MicaFrame-Setup-", StringComparison.OrdinalIgnoreCase)
                 && a.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
-            if (asset == null || string.IsNullOrWhiteSpace(asset.BrowserDownloadUrl)) continue;
+
+            string? downloadUrl = asset?.BrowserDownloadUrl;
+            string assetName = asset?.Name ?? "";
+
+            if (string.IsNullOrWhiteSpace(downloadUrl) && !string.IsNullOrWhiteSpace(rel.Body))
+            {
+                var match = System.Text.RegularExpressions.Regex.Match(
+                    rel.Body,
+                    @"https://github\.com/RenevDev/Mica-Frame/raw/releases/(MicaFrame-Setup-[^\s\)""]+\.exe)",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                if (match.Success)
+                {
+                    downloadUrl = match.Value;
+                    assetName = match.Groups[1].Value;
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(downloadUrl)) continue;
 
             var candidateVer = NormalizeVersion(rel.TagName);
             if (!IsNewerVersion(candidateVer, best?.Version ?? CurrentVersion)) continue;
@@ -92,8 +109,8 @@ public static class UpdateService
                 Version = candidateVer,
                 Name = string.IsNullOrWhiteSpace(rel.Name) ? rel.TagName : rel.Name,
                 Body = rel.Body ?? "",
-                DownloadUrl = asset.BrowserDownloadUrl,
-                AssetName = asset.Name,
+                DownloadUrl = downloadUrl,
+                AssetName = assetName,
                 IsPrerelease = rel.Prerelease,
             };
         }
