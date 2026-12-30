@@ -188,6 +188,11 @@
             </NavigationView.MenuItems>
 
             <NavigationView.FooterMenuItems>
+                <NavigationViewItem x:Name="NavScreenTimeItem" Tag="screentime" Content="Schermtijd">
+                    <NavigationViewItem.Icon>
+                        <FontIcon x:Name="IconScreenTime" Glyph="&#xE916;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem x:Name="NavLibraryItem" Tag="library" Content="Bibliotheek">
                     <NavigationViewItem.Icon>
                         <PathIcon x:Name="IconLibrary" Data="F0 M1.5,1.5 H3.9 A0.5,0.5 0 0 1 4.4,2 V14 A0.5,0.5 0 0 1 3.9,14.5 H1.5 A0.5,0.5 0 0 1 1,14 V2 A0.5,0.5 0 0 1 1.5,1.5 Z M2.1,2.6 V13.4 H3.3 V2.6 Z M5.9,1.5 H8.3 A0.5,0.5 0 0 1 8.8,2 V14 A0.5,0.5 0 0 1 8.3,14.5 H5.9 A0.5,0.5 0 0 1 5.4,14 V2 A0.5,0.5 0 0 1 5.9,1.5 Z M6.5,2.6 V13.4 H7.7 V2.6 Z M9.6,2.3 L12.9,1.5 L15.2,13.7 L11.9,14.5 Z M10.9,3.2 L12.8,13.1 L13.9,12.8 L12.0,2.9 Z" />
@@ -261,7 +266,7 @@
                                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20,16">
                                     <StackPanel Spacing="12">
                                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                            <TextBlock x:Name="HomeChangelogVersionText" Text="Mica Frame v2.0.3-dev.2" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="HomeChangelogVersionText" Text="Mica Frame v2.0.3-dev.3" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
                                             <Border x:Name="HomeChangelogDevBadge" Visibility="Collapsed" Height="20" CornerRadius="10" Padding="8,0" VerticalAlignment="Center" Background="{ThemeResource AccentFillColorDefaultBrush}">
                                                 <TextBlock Text="DEV" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" VerticalAlignment="Center" />
                                             </Border>
@@ -329,6 +334,12 @@
                                                 ToolTipService.ToolTip="Openen in Builder">
                                                 <FontIcon Glyph="&#xE70F;" FontSize="15" />
                                             </Button>
+                                            <ComboBox
+                                                x:Name="StoreDetailProfileCombo"
+                                                Width="190"
+                                                Height="38"
+                                                VerticalAlignment="Center"
+                                                ToolTipService.ToolTip="Dataprofiel bij installeren" />
                                         </StackPanel>
 
                                         <StackPanel x:Name="StoreInstallProgressPanel" Visibility="Collapsed" Spacing="6" Margin="0,6,0,0" MaxWidth="360" HorizontalAlignment="Left">
@@ -667,6 +678,48 @@
                             <InfoBar x:Name="BuildStatusBar" IsOpen="False" IsClosable="True" />
                         </StackPanel>
 
+                        <!-- PAGE: SCREEN TIME & ANALYTICS -->
+                        <StackPanel x:Name="PageScreenTime" Spacing="20" Visibility="Collapsed" HorizontalAlignment="Stretch">
+                            <Grid>
+                                <TextBlock x:Name="ScreenTimeTitleText" Text="Schermtijd" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button x:Name="ScreenTimeRefreshBtn" Content="Vernieuwen" Click="ScreenTimeRefresh_Click" Padding="12,6" CornerRadius="4" />
+                                    <Button x:Name="ScreenTimeResetBtn" Content="Wissen" Click="ScreenTimeReset_Click" Padding="12,6" CornerRadius="4" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="18,14">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="StStatTodayLabel" Text="Vandaag totaal" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock x:Name="StStatTodayValue" Text="0m" FontSize="24" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="18,14">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="StStatOpensLabel" Text="Totaal geopend" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock x:Name="StStatOpensValue" Text="0×" FontSize="24" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="18,14">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="StStatTopLabel" Text="Meest gebruikt" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock x:Name="StStatTopValue" Text="—" FontSize="24" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <StackPanel Spacing="8">
+                                <TextBlock x:Name="StAppsHeader" Text="Apps &amp; limieten" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <StackPanel x:Name="ScreenTimeAppsList" Spacing="6" />
+                            </StackPanel>
+                        </StackPanel>
+
                         <!-- PAGE: LIBRARY -->
                         <StackPanel x:Name="PageLibrary" Spacing="16" Visibility="Collapsed" HorizontalAlignment="Stretch">
                             <TextBlock x:Name="LibraryTitleText" Text="Bibliotheek" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
@@ -772,6 +825,30 @@
                                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                             <TextBlock x:Name="SettingsCardStoreTitle" Text="Store" FontSize="14" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                                             <TextBlock x:Name="SettingsCardStoreDesc" Text="Sources, installatiemap en eigen Store-content" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        </StackPanel>
+                                        <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+
+                                <Button
+                                    Click="OpenSettingsProfiles_Click"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="18,14">
+                                    <Grid ColumnSpacing="16">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon Grid.Column="0" Glyph="&#xE77B;" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock x:Name="SettingsCardProfilesTitle" Text="Profielen" FontSize="14" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                            <TextBlock x:Name="SettingsCardProfilesDesc" Text="Meerdere gescheiden dataprofielen beheren" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </StackPanel>
                                         <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                                     </Grid>
@@ -969,6 +1046,22 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
+                                            <FontIcon Grid.Column="0" Glyph="&#xE77B;" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock x:Name="ExportProfileRowTitle" Text="Dataprofiel" FontSize="14" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                                <TextBlock x:Name="ExportProfileRowDesc" Text="Kies welk profiel deze app gebruikt of vraag bij opstarten." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <ComboBox x:Name="ExportProfileCombo" Grid.Column="2" Width="190" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="4" Padding="18,14" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                                        <Grid ColumnSpacing="16">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
                                             <FontIcon Grid.Column="0" Glyph="&#xE8E5;" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
                                             <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                                 <TextBlock x:Name="ImportCustomMicaTitle" Text=".mica bestanden importeren" FontSize="14" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
@@ -984,6 +1077,30 @@
 
                                 <StackPanel x:Name="CustomStoreItemsList" Spacing="4" Margin="0,4,0,0" />
                             </StackPanel>
+                        </StackPanel>
+
+                        <!-- PAGE: SETTINGS > PROFILES -->
+                        <StackPanel x:Name="PageSettingsProfiles" Spacing="20" Visibility="Collapsed" HorizontalAlignment="Stretch">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button Click="BackToSettingsRoot_Click" Background="Transparent" BorderThickness="0" Padding="0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="BreadcrumbProfilesRoot" Text="Instellingen" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Button>
+                                <FontIcon Glyph="&#xE76C;" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,4,0,0" />
+                                <TextBlock x:Name="BreadcrumbProfilesTitle" Text="Profielen" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="4" Padding="18,14" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="NewProfileNameBox" Grid.Column="0" PlaceholderText="Naam voor nieuw profiel (bijv. Werk)" KeyDown="NewProfileNameBox_KeyDown" />
+                                    <Button x:Name="AddProfileBtn" Grid.Column="1" Content="Profiel aanmaken" Click="AddProfile_Click" Style="{StaticResource AccentButtonStyle}" Padding="14,6" CornerRadius="4" />
+                                </Grid>
+                            </Border>
+
+                            <StackPanel x:Name="ProfilesListPanel" Spacing="4" />
                         </StackPanel>
 
                         <!-- PAGE: SETTINGS > OVER -->
@@ -1069,7 +1186,7 @@
                                                     <TextBlock Text="DEV" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" VerticalAlignment="Center" />
                                                 </Border>
                                             </StackPanel>
-                                            <TextBlock x:Name="AboutVersionText" Text="v2.0.3-dev.2" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <TextBlock x:Name="AboutVersionText" Text="v2.0.3-dev.3" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             <TextBlock x:Name="AboutSubtitleText" Text="Native Windows 11 web-app studio" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                                         </StackPanel>
                                     </Grid>
@@ -1123,7 +1240,7 @@
                                         <FontIcon Grid.Column="0" Glyph="&#xE896;" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
                                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                             <TextBlock x:Name="CheckUpdatesRowTitle" Text="Updates" FontSize="14" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                                            <TextBlock x:Name="UpdateStatusText" Text="Huidige versie: v2.0.3-dev.2" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="UpdateStatusText" Text="Huidige versie: v2.0.3-dev.3" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                                             <ProgressBar x:Name="UpdateDownloadProgress" Visibility="Collapsed" Minimum="0" Maximum="100" Value="0" Height="4" Margin="0,4,0,0" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">

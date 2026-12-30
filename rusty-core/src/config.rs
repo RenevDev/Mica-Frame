@@ -138,6 +138,10 @@ fn default_true() -> bool {
     true
 }
 
+fn default_profile_id() -> String {
+    "default".to_string()
+}
+
 fn default_app_source() -> String {
     "builder".to_string()
 }
@@ -201,6 +205,10 @@ pub struct AppConfig {
     pub runtime_version: String,
     #[serde(default)]
     pub package_hash: Option<String>,
+    #[serde(default = "default_profile_id")]
+    pub profile_id: String,
+    #[serde(default)]
+    pub multi_profile_prompt: bool,
     #[serde(default)]
     pub patches: Vec<Patch>,
     #[serde(default)]
@@ -224,6 +232,8 @@ impl Default for AppConfig {
             source: default_app_source(),
             runtime_version: "2.0.1".to_string(),
             package_hash: None,
+            profile_id: default_profile_id(),
+            multi_profile_prompt: false,
             patches: builtin_patches(),
             github_repos: Vec::new(),
         }

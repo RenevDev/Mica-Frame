@@ -63,7 +63,7 @@ public static class StoreCatalog
             try
             {
                 using var req = new HttpRequestMessage(HttpMethod.Get, $"https://raw.githubusercontent.com/{clean}/{branch}/source.json");
-                req.Headers.UserAgent.ParseAdd("MicaFrame/2.0.3-dev.2");
+                req.Headers.UserAgent.ParseAdd("MicaFrame/2.0.3-dev.3");
                 using var resp = await http.SendAsync(req);
                 if (!resp.IsSuccessStatusCode) continue;
                 var json = await resp.Content.ReadAsStringAsync();
@@ -93,7 +93,7 @@ public static class StoreCatalog
                         ? $"https://api.github.com/repos/{clean}/contents"
                         : $"https://api.github.com/repos/{clean}/contents/{subPath}";
                     using var req = new HttpRequestMessage(HttpMethod.Get, apiUrl);
-                    req.Headers.UserAgent.ParseAdd("MicaFrame/2.0.3-dev.2");
+                    req.Headers.UserAgent.ParseAdd("MicaFrame/2.0.3-dev.3");
                     using var resp = await http.SendAsync(req);
                     if (!resp.IsSuccessStatusCode) continue;
                     var json = await resp.Content.ReadAsStringAsync();
@@ -119,7 +119,7 @@ public static class StoreCatalog
                 try
                 {
                     using var req = new HttpRequestMessage(HttpMethod.Get, dlUrl);
-                    req.Headers.UserAgent.ParseAdd("MicaFrame/2.0.3-dev.2");
+                    req.Headers.UserAgent.ParseAdd("MicaFrame/2.0.3-dev.3");
                     using var resp = await http.SendAsync(req);
                     if (!resp.IsSuccessStatusCode) continue;
                     var json = await resp.Content.ReadAsStringAsync();

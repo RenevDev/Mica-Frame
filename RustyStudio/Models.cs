@@ -47,6 +47,8 @@ public sealed class AppConfig
     [JsonPropertyName("source")] public string Source { get; set; } = "builder";
     [JsonPropertyName("runtime_version")] public string RuntimeVersion { get; set; } = "2.0.1";
     [JsonPropertyName("package_hash")] public string? PackageHash { get; set; }
+    [JsonPropertyName("profile_id")] public string ProfileId { get; set; } = "default";
+    [JsonPropertyName("multi_profile_prompt")] public bool MultiProfilePrompt { get; set; } = false;
     [JsonPropertyName("patches")] public List<PatchConfig> Patches { get; set; } = new();
     [JsonPropertyName("github_repos")] public List<string> GithubRepos { get; set; } = new();
 }
@@ -149,4 +151,32 @@ public sealed class StudioSettings
     [JsonPropertyName("update_channel")] public string UpdateChannel { get; set; } = "release";
     [JsonPropertyName("auto_check_updates")] public bool AutoCheckUpdates { get; set; } = true;
     [JsonPropertyName("store_sources")] public List<StoreSourceConfig> StoreSources { get; set; } = new();
+}
+
+public sealed class DataProfile
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = "default";
+    [JsonPropertyName("name")] public string Name { get; set; } = "Standaard";
+}
+
+public sealed class ProfileStore
+{
+    [JsonPropertyName("profiles")] public List<DataProfile> Profiles { get; set; } = new();
+}
+
+public sealed class AppAnalyticsEntry
+{
+    [JsonPropertyName("name")] public string Name { get; set; } = "";
+    [JsonPropertyName("total_seconds")] public ulong TotalSeconds { get; set; }
+    [JsonPropertyName("open_count")] public ulong OpenCount { get; set; }
+    [JsonPropertyName("last_opened_unix")] public ulong LastOpenedUnix { get; set; }
+    [JsonPropertyName("daily_limit_minutes")] public uint DailyLimitMinutes { get; set; }
+    [JsonPropertyName("bonus_date")] public string BonusDate { get; set; } = "";
+    [JsonPropertyName("bonus_minutes")] public uint BonusMinutes { get; set; }
+    [JsonPropertyName("daily_seconds")] public Dictionary<string, ulong> DailySeconds { get; set; } = new();
+}
+
+public sealed class AnalyticsStore
+{
+    [JsonPropertyName("apps")] public Dictionary<string, AppAnalyticsEntry> Apps { get; set; } = new();
 }

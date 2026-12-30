@@ -6,7 +6,7 @@ $rustOut   = Join-Path $root "target\release"
 $setupExe  = Join-Path $rustOut "mica-setup.exe"
 $icoPath   = Join-Path $root "RustyStudio\Assets\mica-frame.ico"
 $distDir   = Join-Path $root "dist"
-$version   = if ($env:MICA_VERSION) { $env:MICA_VERSION } else { "2.0.3-dev.2" }
+$version   = if ($env:MICA_VERSION) { $env:MICA_VERSION } else { "2.0.3-dev.3" }
 $outExe    = Join-Path $distDir "MicaFrame-Setup-$version.exe"
 
 if (-not (Test-Path $studioOut)) { throw "Studio release output niet gevonden: $studioOut" }

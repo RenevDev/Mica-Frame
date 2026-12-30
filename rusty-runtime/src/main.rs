@@ -40,6 +40,9 @@ pub enum UserEvent {
     Crashed,
     SponsorBlockData { video_id: String, json: String },
     Settings(SettingsIpc),
+    AnalyticsTick,
+    GrantBonusTime,
+    CloseApp,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -58,6 +61,8 @@ pub enum SettingsIpc {
 enum ContentIpc {
     SponsorblockFetch { video_id: String },
     Shortcut { action: String },
+    GrantBonus,
+    CloseApp,
 }
 
 fn default_theme() -> String {
@@ -94,6 +99,257 @@ fn shared_engine_dir() -> PathBuf {
     let dir = rusty_base_dir().join("SharedEngine");
     let _ = std::fs::create_dir_all(&dir);
     dir
+}
+
+fn profile_engine_dir(profile_id: &str) -> PathBuf {
+    if profile_id.is_empty() || profile_id == "default" {
+        return shared_engine_dir();
+    }
+    let safe = slugify(profile_id);
+    let dir = rusty_base_dir().join("Profiles").join(safe);
+    let _ = std::fs::create_dir_all(&dir);
+    dir
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct DataProfile {
+    id: String,
+    name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+struct ProfileStore {
+    #[serde(default)]
+    profiles: Vec<DataProfile>,
+}
+
+fn load_profiles() -> Vec<DataProfile> {
+    let mut list = vec![DataProfile {
+        id: "default".to_string(),
+        name: "Standaard".to_string(),
+    }];
+    let path = rusty_base_dir().join("profiles.json");
+    if let Ok(raw) = std::fs::read_to_string(path) {
+        if let Ok(store) = serde_json::from_str::<ProfileStore>(&raw) {
+            for p in store.profiles {
+                if !p.id.is_empty() && p.id != "default" && list.iter().all(|x| x.id != p.id) {
+                    list.push(p);
+                }
+            }
+        }
+    }
+    list
+}
+
+fn unix_now_secs() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+fn today_key() -> String {
+    // Howard Hinnant's civil-from-days algorithm (UTC date YYYY-MM-DD)
+    let secs = unix_now_secs() as i64;
+    let z = secs.div_euclid(86_400) + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+    let y = yoe as i64 + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let yr = if m <= 2 { y + 1 } else { y };
+    format!("{yr:04}-{m:02}-{d:02}")
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+struct AppAnalyticsEntry {
+    #[serde(default)]
+    name: String,
+    #[serde(default)]
+    total_seconds: u64,
+    #[serde(default)]
+    open_count: u64,
+    #[serde(default)]
+    last_opened_unix: u64,
+    #[serde(default)]
+    daily_limit_minutes: u32,
+    #[serde(default)]
+    bonus_date: String,
+    #[serde(default)]
+    bonus_minutes: u32,
+    #[serde(default)]
+    daily_seconds: std::collections::HashMap<String, u64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+struct AnalyticsStore {
+    #[serde(default)]
+    apps: std::collections::HashMap<String, AppAnalyticsEntry>,
+}
+
+fn analytics_path() -> PathBuf {
+    rusty_base_dir().join("analytics.json")
+}
+
+fn load_analytics() -> AnalyticsStore {
+    let p = analytics_path();
+    std::fs::read_to_string(p)
+        .ok()
+        .and_then(|raw| serde_json::from_str(&raw).ok())
+        .unwrap_or_default()
+}
+
+fn save_analytics(store: &AnalyticsStore) {
+    if let Ok(json) = serde_json::to_string_pretty(store) {
+        let _ = std::fs::write(analytics_path(), json);
+    }
+}
+
+fn record_app_open(slug: &str, name: &str) {
+    let mut store = load_analytics();
+    let entry = store.apps.entry(slug.to_string()).or_default();
+    entry.name = name.to_string();
+    entry.open_count = entry.open_count.saturating_add(1);
+    entry.last_opened_unix = unix_now_secs();
+    save_analytics(&store);
+}
+
+fn add_analytics_seconds(slug: &str, name: &str, delta: u64) -> (u64, u32) {
+    let mut store = load_analytics();
+    let today = today_key();
+    let entry = store.apps.entry(slug.to_string()).or_default();
+    entry.name = name.to_string();
+    entry.total_seconds = entry.total_seconds.saturating_add(delta);
+    let today_secs = entry.daily_seconds.entry(today.clone()).or_insert(0);
+    *today_secs = today_secs.saturating_add(delta);
+    let secs_today = *today_secs;
+    let bonus = if entry.bonus_date == today { entry.bonus_minutes } else { 0 };
+    let limit = if entry.daily_limit_minutes > 0 {
+        entry.daily_limit_minutes.saturating_add(bonus)
+    } else {
+        0
+    };
+    save_analytics(&store);
+    (secs_today, limit)
+}
+
+fn grant_bonus_minutes(slug: &str, extra: u32) {
+    let mut store = load_analytics();
+    let today = today_key();
+    let entry = store.apps.entry(slug.to_string()).or_default();
+    if entry.bonus_date != today {
+        entry.bonus_date = today;
+        entry.bonus_minutes = extra;
+    } else {
+        entry.bonus_minutes = entry.bonus_minutes.saturating_add(extra);
+    }
+    save_analytics(&store);
+}
+
+fn show_screen_time_overlay(webview: &WebView, app_name: &str, limit_min: u32) {
+    let name_json = serde_json::to_string(app_name).unwrap_or_else(|_| "\"App\"".into());
+    let js = format!(
+        r#"(() => {{
+  if (document.getElementById('__mica-screentime-overlay')) return;
+  const ov = document.createElement('div');
+  ov.id = '__mica-screentime-overlay';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(18,18,22,0.92);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:#f5f5f7;';
+  ov.innerHTML = `<div style="max-width:380px;padding:32px 28px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);text-align:center;">
+    <div style="font-size:20px;font-weight:600;margin-bottom:8px;">Dagelijkse schermtijd bereikt</div>
+    <div style="font-size:13.5px;color:#b4b4be;margin-bottom:22px;line-height:1.45;">Je hebt je limiet van <b>${{{limit_min}}} min</b> voor <b>${{{name_json}}}</b> bereikt.</div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button id="__mica-st-bonus" style="padding:9px 16px;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.09);color:#fff;font-size:13px;font-weight:500;cursor:pointer;">+15 min extra</button>
+      <button id="__mica-st-close" style="padding:9px 16px;border-radius:8px;border:none;background:#60cdff;color:#101418;font-size:13px;font-weight:600;cursor:pointer;">App sluiten</button>
+    </div>
+  </div>`;
+  (document.documentElement || document.body).appendChild(ov);
+  document.getElementById('__mica-st-bonus').onclick = () => {{ ov.remove(); window.ipc.postMessage(JSON.stringify({{ cmd: 'grant_bonus' }})); }};
+  document.getElementById('__mica-st-close').onclick = () => {{ window.ipc.postMessage(JSON.stringify({{ cmd: 'close_app' }})); }};
+}})();"#
+    );
+    let _ = webview.evaluate_script(&js);
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(tag = "cmd", rename_all = "snake_case")]
+enum PickerIpc {
+    Ready,
+    Select { id: String },
+    Cancel,
+}
+
+#[derive(Debug, Clone)]
+enum PickerEvent {
+    Msg(PickerIpc),
+}
+
+fn pick_profile_modal(app_name: &str, profiles: &[DataProfile], icon: Option<Icon>) -> Option<String> {
+    use tao::platform::run_return::EventLoopExtRunReturn;
+    let mut el = EventLoopBuilder::<PickerEvent>::with_user_event().build();
+    let proxy = el.create_proxy();
+
+    let mut wb = WindowBuilder::new()
+        .with_title(format!("{app_name} — Profiel"))
+        .with_inner_size(LogicalSize::new(420.0, 340.0))
+        .with_resizable(false);
+    if let Some(ic) = icon {
+        wb = wb.with_window_icon(Some(ic));
+    }
+    let win = wb.build(&el).ok()?;
+
+    if let Some(monitor) = win.current_monitor().or_else(|| win.primary_monitor()) {
+        let ms = monitor.size();
+        let ws = win.outer_size();
+        let x = monitor.position().x + ((ms.width as i32 - ws.width as i32) / 2);
+        let y = monitor.position().y + ((ms.height as i32 - ws.height as i32) / 2);
+        win.set_outer_position(PhysicalPosition::new(x, y));
+    }
+
+    let mut ctx = WebContext::new(Some(shared_engine_dir()));
+    let html = include_str!("profile_picker.html");
+    let wv = WebViewBuilder::with_web_context(&mut ctx)
+        .with_html(html)
+        .with_ipc_handler(move |req| {
+            if let Ok(msg) = serde_json::from_str::<PickerIpc>(req.body()) {
+                let _ = proxy.send_event(PickerEvent::Msg(msg));
+            }
+        })
+        .build(&win)
+        .ok()?;
+
+    let profiles_json = serde_json::to_string(profiles).unwrap_or_else(|_| "[]".into());
+    let name_json = serde_json::to_string(app_name).unwrap_or_else(|_| "\"App\"".into());
+    let mut chosen: Option<String> = None;
+
+    el.run_return(|event, _, control_flow| {
+        *control_flow = ControlFlow::Wait;
+        match event {
+            Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
+                *control_flow = ControlFlow::Exit;
+            }
+            Event::UserEvent(PickerEvent::Msg(msg)) => match msg {
+                PickerIpc::Ready => {
+                    let js = format!(
+                        "window.__micaProfilePickerInit && window.__micaProfilePickerInit({name_json}, {profiles_json});"
+                    );
+                    let _ = wv.evaluate_script(&js);
+                }
+                PickerIpc::Select { id } => {
+                    chosen = Some(id);
+                    *control_flow = ControlFlow::Exit;
+                }
+                PickerIpc::Cancel => {
+                    *control_flow = ControlFlow::Exit;
+                }
+            },
+            _ => {}
+        }
+    });
+
+    chosen
 }
 
 struct ActiveAppGuard(PathBuf);
@@ -1088,14 +1344,37 @@ fn main() {
     #[cfg(windows)]
     ensure_render_host();
 
-    let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
-    let proxy = event_loop.create_proxy();
-
     let logo_rgba = config.logo_data_url.as_deref().and_then(decode_data_url_to_rgba);
     let window_icon = logo_rgba
         .as_ref()
         .and_then(|(rgba, w, h)| Icon::from_rgba(rgba.clone(), *w, *h).ok());
     let settings_icon = window_icon.clone();
+
+    // Determine active data profile (CLI --profile <id> > multi-profile picker > config.profile_id)
+    let cli_args: Vec<String> = std::env::args().collect();
+    let cli_profile = cli_args
+        .iter()
+        .position(|a| a == "--profile")
+        .and_then(|i| cli_args.get(i + 1))
+        .cloned();
+    let active_profile_id = if let Some(pid) = cli_profile {
+        pid
+    } else if config.multi_profile_prompt {
+        let profiles = load_profiles();
+        if profiles.len() > 1 {
+            match pick_profile_modal(&config.name, &profiles, window_icon.clone()) {
+                Some(pid) => pid,
+                None => return,
+            }
+        } else {
+            config.profile_id.clone()
+        }
+    } else {
+        config.profile_id.clone()
+    };
+
+    let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
+    let proxy = event_loop.create_proxy();
 
     let loaded_state = load_window_state(&config.name);
     let mut current_theme = loaded_state.as_ref().map(|s| s.theme.clone()).unwrap_or_else(default_theme);
@@ -1136,7 +1415,7 @@ fn main() {
         install_system_menu_settings_item(window.hwnd() as isize, proxy.clone(), pip_enabled, fullscreen_enabled);
     }
 
-    let mut web_context = WebContext::new(Some(shared_engine_dir()));
+    let mut web_context = WebContext::new(Some(profile_engine_dir(&active_profile_id)));
     let adblock: Option<Arc<RustyAdblockEngine>> = if config.is_rusty_adblock_enabled() {
         Some(Arc::new(RustyAdblockEngine::builtin()))
     } else {
@@ -1194,6 +1473,12 @@ fn main() {
                         "zoom_reset" => { let _ = ipc_proxy.send_event(UserEvent::Settings(SettingsIpc::SetZoom { zoom: 1.0 })); }
                         _ => {}
                     },
+                    ContentIpc::GrantBonus => {
+                        let _ = ipc_proxy.send_event(UserEvent::GrantBonusTime);
+                    }
+                    ContentIpc::CloseApp => {
+                        let _ = ipc_proxy.send_event(UserEvent::CloseApp);
+                    }
                 }
             }
         })
@@ -1241,6 +1526,18 @@ fn main() {
     let mut is_fullscreen = false;
     let mut settings_win: Option<(tao::window::Window, WebView)> = None;
     let app_slug = slugify(&config.name);
+    record_app_open(&app_slug, &config.name);
+    let mut last_analytics_tick = std::time::Instant::now();
+    let mut limit_overlay_shown = false;
+
+    // Periodic analytics & screen-time limit tick (every 15 seconds)
+    {
+        let tick_proxy = proxy.clone();
+        std::thread::spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_secs(15));
+            let _ = tick_proxy.send_event(UserEvent::AnalyticsTick);
+        });
+    }
 
     // Poll IPC command file written by Studio's standalone WinUI 3 AppSettingsWindow
     {
@@ -1275,6 +1572,10 @@ fn main() {
                 }
                 match win_event {
                     WindowEvent::CloseRequested => {
+                        let elapsed = last_analytics_tick.elapsed().as_secs();
+                        if elapsed > 0 {
+                            let _ = add_analytics_seconds(&app_slug, &config.name, elapsed);
+                        }
                         settings_win = None;
                         if config.remember_window_state {
                             persist_state(&config.name, &window, &current_theme, current_zoom);
@@ -1321,6 +1622,34 @@ fn main() {
                 }
                 UserEvent::UrlChanged(url) => {
                     current_url = url;
+                }
+                UserEvent::AnalyticsTick => {
+                    let elapsed = last_analytics_tick.elapsed().as_secs();
+                    last_analytics_tick = std::time::Instant::now();
+                    if elapsed > 0 {
+                        let (secs_today, limit_min) = add_analytics_seconds(&app_slug, &config.name, elapsed);
+                        if limit_min > 0 && secs_today >= (limit_min as u64) * 60 && !limit_overlay_shown {
+                            limit_overlay_shown = true;
+                            show_screen_time_overlay(&webview, &config.name, limit_min);
+                        }
+                    }
+                }
+                UserEvent::GrantBonusTime => {
+                    grant_bonus_minutes(&app_slug, 15);
+                    limit_overlay_shown = false;
+                }
+                UserEvent::CloseApp => {
+                    let elapsed = last_analytics_tick.elapsed().as_secs();
+                    if elapsed > 0 {
+                        let _ = add_analytics_seconds(&app_slug, &config.name, elapsed);
+                    }
+                    settings_win = None;
+                    if config.remember_window_state {
+                        persist_state(&config.name, &window, &current_theme, current_zoom);
+                    }
+                    #[cfg(windows)]
+                    close_webview(&webview);
+                    *control_flow = ControlFlow::Exit;
                 }
                 UserEvent::Crashed => {
                     let _ = webview.load_url(&current_url);

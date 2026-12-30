@@ -18,23 +18,23 @@ public sealed class AppUpdateInfo
 
 public static class UpdateService
 {
-    public const string CurrentVersion = "2.0.3-dev.2";
+    public const string CurrentVersion = "2.0.3-dev.3";
     public static bool IsDevBuild => CurrentVersion.Contains("-dev", StringComparison.OrdinalIgnoreCase);
 
     public static readonly string[] CurrentChangelogNl =
     {
-        "DEV-badge in de topbar heeft nu exact dezelfde hoogte (32px) als de Store/Builder switch.",
-        "Store-accent colorpicker en scherm-pipet geoptimaliseerd (soepel live bijwerken zonder flikkeren).",
-        "App-detailpagina vernieuwd met full-bleed achtergrondfade van boven naar beneden (zonder kaart-rand) en versie-info.",
-        "GitHub Actions release-workflow verbeterd zodat installer-assets betrouwbaar worden geüpload.",
+        "Nieuwe Schermtijd-pagina met lokale analytics per app (vandaag, totaal, aantal keer geopend).",
+        "Dagelijkse app-limieten instellen met schermtijd-overlay en +15 min extra optie.",
+        "Meerdere dataprofielen aanmaken in Instellingen → Profielen en kiezen bij installeren of opstarten.",
+        "10 nieuwe streaming-apps toegevoegd aan de Mica Frame Store (Netflix, Disney+, Max, Spotify, Twitch en meer).",
     };
 
     public static readonly string[] CurrentChangelogEn =
     {
-        "DEV badge in the titlebar now matches the exact height (32px) of the Store/Builder switch.",
-        "Store accent color picker & screen eyedropper fixed (smooth live updates without flicker).",
-        "App detail page redesigned with a full-bleed top-to-bottom fade backdrop (no card border) and version info.",
-        "Improved GitHub Actions release workflow to reliably upload installer assets.",
+        "New Screen Time page with local per-app analytics (today, total time, open count).",
+        "Daily app time limits with in-app overlay and +15 min extra option.",
+        "Multiple data profiles in Settings → Profiles, selectable during install or at app startup.",
+        "10 new streaming apps added to Mica Frame Store (Netflix, Disney+, Max, Spotify, Twitch and more).",
     };
 
     public const string Repo = "RenevDev/Mica-Frame";

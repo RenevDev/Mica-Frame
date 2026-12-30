@@ -207,6 +207,9 @@ public sealed partial class MainWindow : Window
         _ = LoadPatchesAsync();
         _ = RefreshLibraryAsync();
         _ = RefreshStoreSourcesAsync();
+        PopulateProfileCombos();
+        RenderProfilesList();
+        RenderScreenTimePage();
         if (_settings.AutoCheckUpdates)
         {
             _ = CheckForAppUpdateAsync(manual: false);
@@ -342,6 +345,11 @@ public sealed partial class MainWindow : Window
     private void OpenSettingsLanguage_Click(object sender, RoutedEventArgs e) => ShowPage("settings-language");
     private void OpenSettingsStore_Click(object sender, RoutedEventArgs e) => ShowPage("settings-store");
     private void OpenSettingsAbout_Click(object sender, RoutedEventArgs e) => ShowPage("settings-about");
+    private void OpenSettingsProfiles_Click(object sender, RoutedEventArgs e)
+    {
+        RenderProfilesList();
+        ShowPage("settings-profiles");
+    }
     private void BackToSettingsRoot_Click(object sender, RoutedEventArgs e) => ShowPage("settings");
 
     private void SettingsLanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -507,6 +515,25 @@ public sealed partial class MainWindow : Window
         HomeChangelogVersionText.Text = $"Mica Frame v{UpdateService.CurrentVersion}";
         AboutVersionText.Text = $"v{UpdateService.CurrentVersion}";
         AboutSubtitleText.Text = L10n.T("Native Windows 11 web-app studio", "Native Windows 11 web-app studio");
+        NavScreenTimeItem.Content = L10n.T("Schermtijd", "Screen Time");
+        ScreenTimeTitleText.Text = L10n.T("Schermtijd", "Screen Time");
+        ScreenTimeRefreshBtn.Content = L10n.T("Vernieuwen", "Refresh");
+        ScreenTimeResetBtn.Content = L10n.T("Wissen", "Reset");
+        StStatTodayLabel.Text = L10n.T("Vandaag totaal", "Today total");
+        StStatOpensLabel.Text = L10n.T("Totaal geopend", "Total opens");
+        StStatTopLabel.Text = L10n.T("Meest gebruikt", "Most used");
+        StAppsHeader.Text = L10n.T("Apps & limieten", "Apps & limits");
+        SettingsCardProfilesTitle.Text = L10n.T("Profielen", "Profiles");
+        SettingsCardProfilesDesc.Text = L10n.T("Meerdere gescheiden dataprofielen beheren", "Manage isolated data profiles");
+        BreadcrumbProfilesRoot.Text = settingsLabel;
+        BreadcrumbProfilesTitle.Text = L10n.T("Profielen", "Profiles");
+        NewProfileNameBox.PlaceholderText = L10n.T("Naam voor nieuw profiel (bijv. Werk)", "New profile name (e.g. Work)");
+        AddProfileBtn.Content = L10n.T("Profiel aanmaken", "Create profile");
+        ExportProfileRowTitle.Text = L10n.T("Dataprofiel", "Data profile");
+        ExportProfileRowDesc.Text = L10n.T("Kies welk profiel deze app gebruikt of vraag bij opstarten.", "Choose which profile this app uses or prompt at startup.");
+        PopulateProfileCombos();
+        RenderProfilesList();
+        RenderScreenTimePage();
         RenderHomePage();
 
         // Re-render dynamic views
@@ -603,6 +630,7 @@ public sealed partial class MainWindow : Window
         var fontIcons = new (string key, FontIcon icon, string glyph)[]
         {
             ("build-export", IconBuildExport, "\uE896"),
+            ("screentime", IconScreenTime, "\uE916"),
             ("settings", IconSettings, "\uE713"),
         };
 
@@ -719,10 +747,12 @@ public sealed partial class MainWindow : Window
         PageBuildStore.Visibility = page == "build-store" ? Visibility.Visible : Visibility.Collapsed;
         PageBuildExport.Visibility = page == "build-export" ? Visibility.Visible : Visibility.Collapsed;
         PageLibrary.Visibility = page == "library" ? Visibility.Visible : Visibility.Collapsed;
+        PageScreenTime.Visibility = page == "screentime" ? Visibility.Visible : Visibility.Collapsed;
         PageSettings.Visibility = page == "settings" ? Visibility.Visible : Visibility.Collapsed;
         PageSettingsAppearance.Visibility = page == "settings-appearance" ? Visibility.Visible : Visibility.Collapsed;
         PageSettingsLanguage.Visibility = page == "settings-language" ? Visibility.Visible : Visibility.Collapsed;
         PageSettingsStore.Visibility = page == "settings-store" ? Visibility.Visible : Visibility.Collapsed;
+        PageSettingsProfiles.Visibility = page == "settings-profiles" ? Visibility.Visible : Visibility.Collapsed;
         PageSettingsAbout.Visibility = page == "settings-about" ? Visibility.Visible : Visibility.Collapsed;
 
         var isSettingsSub = page.StartsWith("settings-", StringComparison.Ordinal);
@@ -752,6 +782,7 @@ public sealed partial class MainWindow : Window
                     "build-store" => NavBuildStoreItem,
                     "build-export" => NavBuildExportItem,
                     "library" => NavLibraryItem,
+                    "screentime" => NavScreenTimeItem,
                     "settings" => NavSettingsItem,
                     _ => _workspaceMode == "store" ? NavHomeItem : NavBuildGeneralItem,
                 };
@@ -775,10 +806,12 @@ public sealed partial class MainWindow : Window
                 "build-store" => PageBuildStore,
                 "build-export" => PageBuildExport,
                 "library" => PageLibrary,
+                "screentime" => PageScreenTime,
                 "settings" => PageSettings,
                 "settings-appearance" => PageSettingsAppearance,
                 "settings-language" => PageSettingsLanguage,
                 "settings-store" => PageSettingsStore,
+                "settings-profiles" => PageSettingsProfiles,
                 "settings-about" => PageSettingsAbout,
                 _ => PageHome,
             };
@@ -792,6 +825,14 @@ public sealed partial class MainWindow : Window
         else if (page == "build-store")
         {
             RefreshStoreMetaPreview();
+        }
+        else if (page == "screentime")
+        {
+            RenderScreenTimePage();
+        }
+        else if (page == "settings-profiles")
+        {
+            RenderProfilesList();
         }
         else if (page == "build-export")
         {
@@ -1879,6 +1920,9 @@ public sealed partial class MainWindow : Window
         StoreInstallProgressText.Text = L10n.T("Icoon & patches configureren...", "Configuring icon & patches...");
         StoreInstallProgressBar.Value = 42;
         var cfg = await BuildStoreAppConfigAsync(item);
+        var (selProfileId, selMultiPrompt) = GetSelectedProfileOption(StoreDetailProfileCombo);
+        cfg.ProfileId = selProfileId;
+        cfg.MultiProfilePrompt = selMultiPrompt;
         await Task.Delay(550);
 
         StoreInstallProgressText.Text = isReplacing
@@ -2403,6 +2447,8 @@ public sealed partial class MainWindow : Window
             OpenExternalLinksInBrowser = _patches.Any(p => p.Enabled && p.Id == "external-links-browser"),
             Source = "builder",
             RuntimeVersion = "2.0.1",
+            ProfileId = GetSelectedProfileOption(ExportProfileCombo).ProfileId,
+            MultiProfilePrompt = GetSelectedProfileOption(ExportProfileCombo).MultiPrompt,
             Topbar = new TopbarConfig
             {
                 BgColor = _darkCaptionColor,
@@ -3044,6 +3090,382 @@ public sealed partial class MainWindow : Window
         SaveStudioSettings();
     }
 
+    // === LOCAL ANALYTICS & SCREEN TIME ===
+    private static string AnalyticsPath => Path.Combine(SettingsDir, "analytics.json");
+    private static string ProfilesPath => Path.Combine(SettingsDir, "profiles.json");
+    private static string TodayKey => DateTime.UtcNow.ToString("yyyy-MM-dd");
+
+    private static AnalyticsStore LoadAnalyticsStore()
+    {
+        try
+        {
+            if (File.Exists(AnalyticsPath))
+            {
+                return JsonSerializer.Deserialize<AnalyticsStore>(File.ReadAllText(AnalyticsPath)) ?? new AnalyticsStore();
+            }
+        }
+        catch { }
+        return new AnalyticsStore();
+    }
+
+    private static void SaveAnalyticsStore(AnalyticsStore store)
+    {
+        try
+        {
+            Directory.CreateDirectory(SettingsDir);
+            File.WriteAllText(AnalyticsPath, JsonSerializer.Serialize(store, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch { }
+    }
+
+    private static string FormatDuration(ulong secs)
+    {
+        if (secs < 60) return $"{secs}s";
+        var mins = secs / 60;
+        if (mins < 60) return $"{mins}m";
+        var hrs = mins / 60;
+        var rem = mins % 60;
+        return rem > 0 ? $"{hrs}u {rem}m" : $"{hrs}u";
+    }
+
+    private void ScreenTimeRefresh_Click(object sender, RoutedEventArgs e) => RenderScreenTimePage();
+
+    private void ScreenTimeReset_Click(object sender, RoutedEventArgs e)
+    {
+        SaveAnalyticsStore(new AnalyticsStore());
+        RenderScreenTimePage();
+    }
+
+    private void RenderScreenTimePage()
+    {
+        if (ScreenTimeAppsList == null || StStatTodayValue == null) return;
+        var store = LoadAnalyticsStore();
+        var today = TodayKey;
+
+        ulong totalToday = 0;
+        ulong totalOpens = 0;
+        string topName = "—";
+        ulong topSecs = 0;
+
+        foreach (var (_, entry) in store.Apps)
+        {
+            var tSecs = entry.DailySeconds.TryGetValue(today, out var d) ? d : 0;
+            totalToday += tSecs;
+            totalOpens += entry.OpenCount;
+            if (entry.TotalSeconds > topSecs)
+            {
+                topSecs = entry.TotalSeconds;
+                topName = string.IsNullOrWhiteSpace(entry.Name) ? "App" : entry.Name;
+            }
+        }
+
+        StStatTodayValue.Text = FormatDuration(totalToday);
+        StStatOpensValue.Text = $"{totalOpens}×";
+        StStatTopValue.Text = topName;
+
+        ScreenTimeAppsList.Children.Clear();
+        var cardBg = GetThemeBrush("CardBackgroundFillColorDefaultBrush", Colors.Transparent);
+        var cardBorder = GetThemeBrush("CardStrokeColorDefaultBrush", Colors.Transparent);
+        var primaryFg = GetThemeBrush("TextFillColorPrimaryBrush", Colors.White);
+        var secondaryFg = GetThemeBrush("TextFillColorSecondaryBrush", Colors.Gray);
+
+        var items = store.Apps
+            .OrderByDescending(kv => kv.Value.DailySeconds.TryGetValue(today, out var d) ? d : 0)
+            .ThenByDescending(kv => kv.Value.TotalSeconds)
+            .ToList();
+
+        if (items.Count == 0)
+        {
+            ScreenTimeAppsList.Children.Add(new Border
+            {
+                Background = cardBg,
+                BorderBrush = cardBorder,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(18, 16, 18, 16),
+                Child = new TextBlock
+                {
+                    Text = L10n.T(
+                        "Nog geen gebruiksgegevens. Open een geïnstalleerde app om schermtijd bij te houden.",
+                        "No usage data yet. Open an installed app to start tracking screen time."),
+                    FontSize = 13,
+                    Foreground = secondaryFg,
+                    TextWrapping = TextWrapping.Wrap,
+                },
+            });
+            return;
+        }
+
+        var limitOptions = new (uint minutes, string nl, string en)[]
+        {
+            (0, "Geen limiet", "No limit"),
+            (15, "15 min", "15 min"),
+            (30, "30 min", "30 min"),
+            (45, "45 min", "45 min"),
+            (60, "1 uur", "1 hour"),
+            (120, "2 uur", "2 hours"),
+            (180, "3 uur", "3 hours"),
+        };
+
+        foreach (var (slug, entry) in items)
+        {
+            var todaySecs = entry.DailySeconds.TryGetValue(today, out var d) ? d : 0;
+            var grid = new Grid { ColumnSpacing = 16 };
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            var info = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
+            info.Children.Add(new TextBlock
+            {
+                Text = string.IsNullOrWhiteSpace(entry.Name) ? slug : entry.Name,
+                FontSize = 14,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = primaryFg,
+            });
+            var sub = L10n.T(
+                $"Vandaag: {FormatDuration(todaySecs)}  •  Totaal: {FormatDuration(entry.TotalSeconds)}  •  {entry.OpenCount}× geopend",
+                $"Today: {FormatDuration(todaySecs)}  •  Total: {FormatDuration(entry.TotalSeconds)}  •  Opened {entry.OpenCount}×");
+            info.Children.Add(new TextBlock { Text = sub, FontSize = 12, Foreground = secondaryFg });
+
+            if (entry.DailyLimitMinutes > 0)
+            {
+                var limitSecs = (double)entry.DailyLimitMinutes * 60.0;
+                var pct = Math.Clamp((todaySecs / limitSecs) * 100.0, 0, 100);
+                info.Children.Add(new ProgressBar
+                {
+                    Minimum = 0,
+                    Maximum = 100,
+                    Value = pct,
+                    Height = 4,
+                    Margin = new Thickness(0, 2, 0, 0),
+                });
+            }
+
+            var combo = new ComboBox { Width = 140, VerticalAlignment = VerticalAlignment.Center };
+            int selIdx = 0;
+            for (int i = 0; i < limitOptions.Length; i++)
+            {
+                combo.Items.Add(new ComboBoxItem { Content = L10n.T(limitOptions[i].nl, limitOptions[i].en), Tag = limitOptions[i].minutes });
+                if (limitOptions[i].minutes == entry.DailyLimitMinutes) selIdx = i;
+            }
+            combo.SelectedIndex = selIdx;
+            var localSlug = slug;
+            combo.SelectionChanged += (_, _) =>
+            {
+                if (combo.SelectedItem is ComboBoxItem ci && ci.Tag is uint mins)
+                {
+                    var s = LoadAnalyticsStore();
+                    if (s.Apps.TryGetValue(localSlug, out var eItem))
+                    {
+                        eItem.DailyLimitMinutes = mins;
+                        SaveAnalyticsStore(s);
+                        RenderScreenTimePage();
+                    }
+                }
+            };
+
+            Grid.SetColumn(info, 0);
+            Grid.SetColumn(combo, 1);
+            grid.Children.Add(info);
+            grid.Children.Add(combo);
+
+            ScreenTimeAppsList.Children.Add(new Border
+            {
+                Background = cardBg,
+                BorderBrush = cardBorder,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(18, 14, 18, 14),
+                Child = grid,
+            });
+        }
+    }
+
+    // === MULTI DATA PROFILES ===
+    private static List<DataProfile> LoadProfiles()
+    {
+        var list = new List<DataProfile>
+        {
+            new() { Id = "default", Name = L10n.T("Standaard", "Default") },
+        };
+        try
+        {
+            if (File.Exists(ProfilesPath))
+            {
+                var store = JsonSerializer.Deserialize<ProfileStore>(File.ReadAllText(ProfilesPath));
+                if (store?.Profiles != null)
+                {
+                    foreach (var p in store.Profiles)
+                    {
+                        if (!string.IsNullOrWhiteSpace(p.Id) && p.Id != "default" && list.All(x => x.Id != p.Id))
+                        {
+                            list.Add(p);
+                        }
+                    }
+                }
+            }
+        }
+        catch { }
+        return list;
+    }
+
+    private static void SaveProfiles(List<DataProfile> profiles)
+    {
+        try
+        {
+            Directory.CreateDirectory(SettingsDir);
+            var custom = profiles.Where(p => p.Id != "default").ToList();
+            File.WriteAllText(ProfilesPath, JsonSerializer.Serialize(new ProfileStore { Profiles = custom }, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch { }
+    }
+
+    private void PopulateProfileCombos()
+    {
+        var profiles = LoadProfiles();
+        foreach (var combo in new[] { StoreDetailProfileCombo, ExportProfileCombo })
+        {
+            if (combo == null) continue;
+            combo.Items.Clear();
+            foreach (var p in profiles)
+            {
+                combo.Items.Add(new ComboBoxItem { Content = p.Name, Tag = p.Id });
+            }
+            combo.Items.Add(new ComboBoxItem
+            {
+                Content = L10n.T("Kies bij opstarten", "Ask on startup"),
+                Tag = "__ask__",
+            });
+            combo.SelectedIndex = 0;
+        }
+    }
+
+    private static (string ProfileId, bool MultiPrompt) GetSelectedProfileOption(ComboBox? combo)
+    {
+        if (combo?.SelectedItem is ComboBoxItem ci && ci.Tag is string tag)
+        {
+            if (tag == "__ask__") return ("default", true);
+            return (tag, false);
+        }
+        return ("default", false);
+    }
+
+    private void AddProfile_Click(object sender, RoutedEventArgs e) => CreateNewProfileFromBox();
+
+    private void NewProfileNameBox_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
+    {
+        if (e.Key == Windows.System.VirtualKey.Enter) CreateNewProfileFromBox();
+    }
+
+    private void CreateNewProfileFromBox()
+    {
+        var name = NewProfileNameBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(name)) return;
+        var list = LoadProfiles();
+        var slug = new string(name.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : '-').ToArray()).Trim('-');
+        if (string.IsNullOrWhiteSpace(slug)) slug = "profiel";
+        var id = slug;
+        var n = 2;
+        while (list.Any(p => p.Id == id)) { id = $"{slug}-{n++}"; }
+        list.Add(new DataProfile { Id = id, Name = name });
+        SaveProfiles(list);
+        NewProfileNameBox.Text = "";
+        PopulateProfileCombos();
+        RenderProfilesList();
+    }
+
+    private void RenderProfilesList()
+    {
+        if (ProfilesListPanel == null) return;
+        ProfilesListPanel.Children.Clear();
+        var list = LoadProfiles();
+        var cardBg = GetThemeBrush("CardBackgroundFillColorDefaultBrush", Colors.Transparent);
+        var cardBorder = GetThemeBrush("CardStrokeColorDefaultBrush", Colors.Transparent);
+        var primaryFg = GetThemeBrush("TextFillColorPrimaryBrush", Colors.White);
+        var secondaryFg = GetThemeBrush("TextFillColorSecondaryBrush", Colors.Gray);
+
+        foreach (var p in list)
+        {
+            var grid = new Grid { ColumnSpacing = 14 };
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            grid.Children.Add(new FontIcon { Glyph = "\uE77B", FontSize = 18, Foreground = primaryFg, VerticalAlignment = VerticalAlignment.Center });
+
+            var info = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+            info.Children.Add(new TextBlock { Text = p.Name, FontSize = 14, Foreground = primaryFg });
+            info.Children.Add(new TextBlock
+            {
+                Text = p.Id == "default"
+                    ? L10n.T("Standaardprofiel (gedeeld)", "Default profile (shared)")
+                    : $"Profiles\\{p.Id}",
+                FontSize = 12,
+                Foreground = secondaryFg,
+            });
+            Grid.SetColumn(info, 1);
+            grid.Children.Add(info);
+
+            if (p.Id != "default")
+            {
+                var delBtn = new Button
+                {
+                    Content = new FontIcon { Glyph = "\uE74D", FontSize = 14 },
+                    Padding = new Thickness(8, 6, 8, 6),
+                    CornerRadius = new CornerRadius(4),
+                    Background = new SolidColorBrush(Colors.Transparent),
+                    BorderThickness = new Thickness(0),
+                };
+                var localId = p.Id;
+                delBtn.Click += (_, _) =>
+                {
+                    var cur = LoadProfiles().Where(x => x.Id != localId).ToList();
+                    SaveProfiles(cur);
+                    PopulateProfileCombos();
+                    RenderProfilesList();
+                };
+                Grid.SetColumn(delBtn, 2);
+                grid.Children.Add(delBtn);
+            }
+
+            ProfilesListPanel.Children.Add(new Border
+            {
+                Background = cardBg,
+                BorderBrush = cardBorder,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(18, 12, 18, 12),
+                Child = grid,
+            });
+        }
+    }
+
+    private static bool IsAppMultiProfileEnabled(string exePath)
+    {
+        try
+        {
+            var cfgPath = Path.Combine(Path.GetDirectoryName(exePath) ?? "", "app-config.json");
+            if (!File.Exists(cfgPath)) return false;
+            var cfg = JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(cfgPath));
+            return cfg?.MultiProfilePrompt ?? false;
+        }
+        catch { return false; }
+    }
+
+    private static void SetAppMultiProfileEnabled(string exePath, bool enabled)
+    {
+        try
+        {
+            var cfgPath = Path.Combine(Path.GetDirectoryName(exePath) ?? "", "app-config.json");
+            if (!File.Exists(cfgPath)) return;
+            var cfg = JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(cfgPath));
+            if (cfg == null) return;
+            cfg.MultiProfilePrompt = enabled;
+            File.WriteAllText(cfgPath, JsonSerializer.Serialize(cfg, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch { }
+    }
+
     private async void CheckUpdatesBtn_Click(object sender, RoutedEventArgs e)
     {
         await CheckForAppUpdateAsync(manual: true);
@@ -3341,6 +3763,18 @@ public sealed partial class MainWindow : Window
                 if (!r.Ok) ShowStatus(LibraryStatusBar, r.Message, InfoBarSeverity.Error);
                 await RefreshLibraryAsync();
             };
+
+            var profileToggleItem = new ToggleMenuFlyoutItem
+            {
+                Text = L10n.T("Meerdere profielen bij opstarten", "Ask profile on startup"),
+                IsChecked = IsAppMultiProfileEnabled(localApp.ExePath),
+            };
+            profileToggleItem.Click += (_, _) =>
+            {
+                SetAppMultiProfileEnabled(localApp.ExePath, profileToggleItem.IsChecked);
+            };
+            menu.Items.Add(profileToggleItem);
+            menu.Items.Add(new MenuFlyoutSeparator());
             menu.Items.Add(delItem);
 
             var moreBtn = new Button
