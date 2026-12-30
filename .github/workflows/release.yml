@@ -34,13 +34,8 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}"
-          $ver = $tag.TrimStart("v")
+          $env:MICA_VERSION = $tag.TrimStart("v")
           ./build-installer.ps1
-          $defaultExe = "dist/MicaFrame-Setup-2.0.2.exe"
-          $targetExe  = "dist/MicaFrame-Setup-$ver.exe"
-          if ((Test-Path $defaultExe) -and ($defaultExe -ne $targetExe)) {
-            Move-Item $defaultExe $targetExe -Force
-          }
 
       - name: Publish GitHub Release
         shell: pwsh

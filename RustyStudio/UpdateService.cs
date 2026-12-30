@@ -18,7 +18,27 @@ public sealed class AppUpdateInfo
 
 public static class UpdateService
 {
-    public const string CurrentVersion = "2.0.2";
+    public const string CurrentVersion = "2.0.3-dev.1";
+    public static bool IsDevBuild => CurrentVersion.Contains("-dev", StringComparison.OrdinalIgnoreCase);
+
+    public static readonly string[] CurrentChangelogNl =
+    {
+        "Vernieuwde Homepagina met categorie-kaarten die direct naar Apps filteren.",
+        "Changelog op de Homepagina zodat je direct ziet wat er nieuw is in elke versie.",
+        "Mooier Over-scherm met het Mica Frame-logo en download-animatie tijdens updates.",
+        "Realistischere app-installatie met stap-voor-stap voortgangsbalk.",
+        "DEV-badge rechtsbovenin de topbar op developer builds.",
+    };
+
+    public static readonly string[] CurrentChangelogEn =
+    {
+        "Redesigned Home page with category cards that jump straight to filtered Apps.",
+        "Changelog card on the Home page showing what's new in the current version.",
+        "Refreshed About screen with the Mica Frame logo and animated download state.",
+        "More realistic app installation with step-by-step progress bar.",
+        "DEV badge in the top-right titlebar on developer builds.",
+    };
+
     public const string Repo = "RenevDev/Mica-Frame";
     private const string ReleasesApiUrl = $"https://api.github.com/repos/{Repo}/releases?per_page=15";
 

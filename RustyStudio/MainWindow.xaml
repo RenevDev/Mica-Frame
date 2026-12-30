@@ -114,6 +114,26 @@
                     </StackPanel>
                 </Border>
             </StackPanel>
+
+            <!-- Right-aligned DEV build badge (visible only on -dev builds) -->
+            <Border
+                x:Name="DevBuildBadge"
+                Grid.Column="2"
+                Visibility="Collapsed"
+                Height="20"
+                CornerRadius="10"
+                Padding="8,0"
+                Margin="8,0,0,0"
+                VerticalAlignment="Center"
+                Background="{ThemeResource AccentFillColorDefaultBrush}"
+                ToolTipService.ToolTip="Developer build">
+                <TextBlock
+                    Text="DEV"
+                    FontSize="10"
+                    FontWeight="Bold"
+                    Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                    VerticalAlignment="Center" />
+            </Border>
         </Grid>
 
         <!-- Standard WinUI 3 NavigationView (pane toggle lives in AppTitleBar!) -->
@@ -129,6 +149,11 @@
 
             <NavigationView.MenuItems>
                 <!-- Store mode items -->
+                <NavigationViewItem x:Name="NavHomeItem" Tag="home" Content="Home">
+                    <NavigationViewItem.Icon>
+                        <PathIcon x:Name="IconHome" Data="F0 M8,1.5 L1.5,6.8 V14 A0.8,0.8 0 0 0 2.3,14.8 H6.2 V10.2 H9.8 V14.8 H13.7 A0.8,0.8 0 0 0 14.5,14 V6.8 L8,1.5 Z M8,3.1 L13.3,7.4 V13.6 H11 V9 H5 V13.6 H2.7 V7.4 L8,3.1 Z" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem x:Name="NavAppsItem" Tag="apps" Content="Apps">
                     <NavigationViewItem.Icon>
                         <PathIcon x:Name="IconApps" Data="F0 M2.5,1 H5.5 A1.5,1.5 0 0 1 7,2.5 V5.5 A1.5,1.5 0 0 1 5.5,7 H2.5 A1.5,1.5 0 0 1 1,5.5 V2.5 A1.5,1.5 0 0 1 2.5,1 Z M2.7,2.2 A0.5,0.5 0 0 0 2.2,2.7 V5.3 A0.5,0.5 0 0 0 2.7,5.8 H5.3 A0.5,0.5 0 0 0 5.8,5.3 V2.7 A0.5,0.5 0 0 0 5.3,2.2 Z M10.5,1 H13.5 A1.5,1.5 0 0 1 15,2.5 V5.5 A1.5,1.5 0 0 1 13.5,7 H10.5 A1.5,1.5 0 0 1 9,5.5 V2.5 A1.5,1.5 0 0 1 10.5,1 Z M10.7,2.2 A0.5,0.5 0 0 0 10.2,2.7 V5.3 A0.5,0.5 0 0 0 10.7,5.8 H13.3 A0.5,0.5 0 0 0 13.8,5.3 V2.7 A0.5,0.5 0 0 0 13.3,2.2 Z M2.5,9 H5.5 A1.5,1.5 0 0 1 7,10.5 V13.5 A1.5,1.5 0 0 1 5.5,15 H2.5 A1.5,1.5 0 0 1 1,13.5 V10.5 A1.5,1.5 0 0 1 2.5,9 Z M2.7,10.2 A0.5,0.5 0 0 0 2.2,10.7 V13.3 A0.5,0.5 0 0 0 2.7,13.8 H5.3 A0.5,0.5 0 0 0 5.8,13.3 V10.7 A0.5,0.5 0 0 0 5.3,10.2 Z M10.5,9 H13.5 A1.5,1.5 0 0 1 15,10.5 V13.5 A1.5,1.5 0 0 1 13.5,15 H10.5 A1.5,1.5 0 0 1 9,13.5 V10.5 A1.5,1.5 0 0 1 10.5,9 Z M10.7,10.2 A0.5,0.5 0 0 0 10.2,10.7 V13.3 A0.5,0.5 0 0 0 10.7,13.8 H13.3 A0.5,0.5 0 0 0 13.8,13.3 V10.7 A0.5,0.5 0 0 0 13.3,10.2 Z" />
@@ -209,8 +234,46 @@
                     </Border>
 
                     <Grid>
+                        <!-- PAGE: HOME -->
+                        <StackPanel x:Name="PageHome" Spacing="20" Visibility="Visible">
+                            <TextBlock x:Name="HomeTitleText" Text="Home" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+
+                            <!-- Category shortcut cards -->
+                            <StackPanel Spacing="10">
+                                <TextBlock x:Name="HomeCategoriesHeader" Text="Categorieën" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <GridView
+                                    x:Name="HomeCategoryCardsGrid"
+                                    SelectionMode="None"
+                                    IsItemClickEnabled="False"
+                                    ScrollViewer.VerticalScrollMode="Disabled"
+                                    ScrollViewer.HorizontalScrollMode="Disabled">
+                                    <GridView.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <ItemsWrapGrid Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </GridView.ItemsPanel>
+                                </GridView>
+                            </StackPanel>
+
+                            <!-- Changelog for current version -->
+                            <StackPanel Spacing="10">
+                                <TextBlock x:Name="HomeChangelogHeader" Text="Wat is er nieuw" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20,16">
+                                    <StackPanel Spacing="12">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <TextBlock x:Name="HomeChangelogVersionText" Text="Mica Frame v2.0.3-dev.1" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                            <Border x:Name="HomeChangelogDevBadge" Visibility="Collapsed" Height="20" CornerRadius="10" Padding="8,0" VerticalAlignment="Center" Background="{ThemeResource AccentFillColorDefaultBrush}">
+                                                <TextBlock Text="DEV" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel x:Name="HomeChangelogList" Spacing="6" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+
                         <!-- PAGE: APPS -->
-                        <StackPanel x:Name="PageApps" Spacing="16" Visibility="Visible">
+                        <StackPanel x:Name="PageApps" Spacing="16" Visibility="Collapsed">
                             <TextBlock Text="Apps" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                             <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
                                 <StackPanel x:Name="CategoryBar" Orientation="Horizontal" Spacing="8" />
@@ -266,6 +329,11 @@
                                                 ToolTipService.ToolTip="Openen in Builder">
                                                 <FontIcon Glyph="&#xE70F;" FontSize="15" />
                                             </Button>
+                                        </StackPanel>
+
+                                        <StackPanel x:Name="StoreInstallProgressPanel" Visibility="Collapsed" Spacing="6" Margin="0,6,0,0" MaxWidth="360" HorizontalAlignment="Left">
+                                            <TextBlock x:Name="StoreInstallProgressText" Text="Pakket voorbereiden..." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <ProgressBar x:Name="StoreInstallProgressBar" Minimum="0" Maximum="100" Value="0" Height="4" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Grid>
@@ -929,10 +997,81 @@
                             </StackPanel>
 
                             <StackPanel Spacing="4">
-                                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="4" Padding="18,14" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
-                                    <Grid>
-                                        <TextBlock Text="Mica Frame" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
-                                        <TextBlock Text="v2.0.2" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="20,18" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                                    <Border.Resources>
+                                        <LinearGradientBrush x:Key="AboutHandleBrush" MappingMode="Absolute" StartPoint="98,24" EndPoint="158,92">
+                                            <GradientStop Color="#C8D2E2" Offset="0" />
+                                            <GradientStop Color="#8D98AA" Offset="0.5" />
+                                            <GradientStop Color="#4F5868" Offset="1" />
+                                        </LinearGradientBrush>
+                                        <LinearGradientBrush x:Key="AboutBagBrush" MappingMode="Absolute" StartPoint="28,68" EndPoint="228,228">
+                                            <GradientStop Color="#383E4A" Offset="0" />
+                                            <GradientStop Color="#292E38" Offset="0.65" />
+                                            <GradientStop Color="#1E222A" Offset="1" />
+                                        </LinearGradientBrush>
+                                        <LinearGradientBrush x:Key="AboutArrowBrush" MappingMode="Absolute" StartPoint="128,118" EndPoint="128,170">
+                                            <GradientStop Color="#EAF0FA" Offset="0" />
+                                            <GradientStop Color="#9AA6BA" Offset="1" />
+                                        </LinearGradientBrush>
+                                        <Storyboard x:Name="AboutLogoLoadingStoryboard" RepeatBehavior="Forever">
+                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="AboutArrowTransform" Storyboard.TargetProperty="TranslateY" Duration="0:0:1.6">
+                                                <LinearDoubleKeyFrame KeyTime="0:0:0.00" Value="-12" />
+                                                <SplineDoubleKeyFrame KeyTime="0:0:0.85" Value="5" KeySpline="0.32,0,0.2,1" />
+                                                <LinearDoubleKeyFrame KeyTime="0:0:1.30" Value="13" />
+                                                <DiscreteDoubleKeyFrame KeyTime="0:0:1.60" Value="-12" />
+                                            </DoubleAnimationUsingKeyFrames>
+                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="AboutArrowPath" Storyboard.TargetProperty="Opacity" Duration="0:0:1.6">
+                                                <LinearDoubleKeyFrame KeyTime="0:0:0.00" Value="0" />
+                                                <LinearDoubleKeyFrame KeyTime="0:0:0.32" Value="1" />
+                                                <LinearDoubleKeyFrame KeyTime="0:0:0.85" Value="1" />
+                                                <LinearDoubleKeyFrame KeyTime="0:0:1.30" Value="0" />
+                                                <LinearDoubleKeyFrame KeyTime="0:0:1.60" Value="0" />
+                                            </DoubleAnimationUsingKeyFrames>
+                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="AboutFrameTransform" Storyboard.TargetProperty="TranslateY" Duration="0:0:1.6">
+                                                <LinearDoubleKeyFrame KeyTime="0:0:0.00" Value="0" />
+                                                <LinearDoubleKeyFrame KeyTime="0:0:0.56" Value="0" />
+                                                <SplineDoubleKeyFrame KeyTime="0:0:0.86" Value="2.5" KeySpline="0.22,1,0.36,1" />
+                                                <SplineDoubleKeyFrame KeyTime="0:0:1.22" Value="0" KeySpline="0.22,1,0.36,1" />
+                                            </DoubleAnimationUsingKeyFrames>
+                                        </Storyboard>
+                                    </Border.Resources>
+                                    <Grid ColumnSpacing="18">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Viewbox Width="68" Height="68" VerticalAlignment="Center">
+                                            <Canvas Width="256" Height="256">
+                                                <Path Data="M128 24 C144.569 24 158 37.4315 158 54 V76" Stroke="{StaticResource AboutHandleBrush}" StrokeThickness="11" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                <Path Data="M42 68 H214 A14 14 0 0 1 228 82 V188 A40 40 0 0 1 188 228 H68 A40 40 0 0 1 28 188 V82 A14 14 0 0 1 42 68 Z" Fill="{StaticResource AboutBagBrush}" />
+                                                <Path Data="M42 68 H214 A14 14 0 0 1 228 82 V104 H28 V82 A14 14 0 0 1 42 68 Z" Fill="#FFFFFF" Opacity="0.06" />
+                                                <Ellipse Canvas.Left="171.5" Canvas.Top="81.5" Width="9" Height="9" Fill="#FFFFFF" Opacity="0.24" />
+                                                <Ellipse Canvas.Left="187.5" Canvas.Top="81.5" Width="9" Height="9" Fill="#FFFFFF" Opacity="0.38" />
+                                                <Ellipse Canvas.Left="203.5" Canvas.Top="81.5" Width="9" Height="9" Fill="#FFFFFF" Opacity="0.55" />
+                                                <Ellipse Canvas.Left="90" Canvas.Top="84" Width="16" Height="16" Fill="#14181F" Opacity="0.55" />
+                                                <Path Data="M98 92 V54 C98 37.4315 111.431 24 128 24" Stroke="{StaticResource AboutHandleBrush}" StrokeThickness="11" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                <Path Data="M110 136 H100 A12 12 0 0 0 88 148 V184 A12 12 0 0 0 100 196 H156 A12 12 0 0 0 168 184 V148 A12 12 0 0 0 156 136 H146" Stroke="#C8D2E2" Opacity="0.78" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round">
+                                                    <Path.RenderTransform>
+                                                        <CompositeTransform x:Name="AboutFrameTransform" CenterX="128" CenterY="166" />
+                                                    </Path.RenderTransform>
+                                                </Path>
+                                                <Path x:Name="AboutArrowPath" Data="M128 118 V168 M112 152 L128 168 L144 152" Stroke="{StaticResource AboutArrowBrush}" StrokeThickness="10" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round">
+                                                    <Path.RenderTransform>
+                                                        <CompositeTransform x:Name="AboutArrowTransform" CenterX="128" CenterY="148" />
+                                                    </Path.RenderTransform>
+                                                </Path>
+                                            </Canvas>
+                                        </Viewbox>
+                                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                <TextBlock Text="Mica Frame" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                                <Border x:Name="AboutDevBadge" Visibility="Collapsed" Height="20" CornerRadius="10" Padding="8,0" VerticalAlignment="Center" Background="{ThemeResource AccentFillColorDefaultBrush}">
+                                                    <TextBlock Text="DEV" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock x:Name="AboutVersionText" Text="v2.0.3-dev.1" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <TextBlock x:Name="AboutSubtitleText" Text="Native Windows 11 web-app studio" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                        </StackPanel>
                                     </Grid>
                                 </Border>
 
@@ -984,7 +1123,8 @@
                                         <FontIcon Grid.Column="0" Glyph="&#xE896;" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
                                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                             <TextBlock x:Name="CheckUpdatesRowTitle" Text="Updates" FontSize="14" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                                            <TextBlock x:Name="UpdateStatusText" Text="Je gebruikt de nieuwste versie (v2.0.2)." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="UpdateStatusText" Text="Huidige versie: v2.0.3-dev.1" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                            <ProgressBar x:Name="UpdateDownloadProgress" Visibility="Collapsed" Minimum="0" Maximum="100" Value="0" Height="4" Margin="0,4,0,0" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                             <Button x:Name="InstallAppUpdateBtn" Visibility="Collapsed" Content="Bijwerken" Click="InstallAppUpdate_Click" Style="{StaticResource AccentButtonStyle}" CornerRadius="4" Padding="14,6" />

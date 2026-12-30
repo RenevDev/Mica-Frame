@@ -108,12 +108,16 @@ public sealed partial class MainWindow : Window
     private readonly Microsoft.UI.Xaml.Shapes.Path _storeBagPath;
     private readonly Microsoft.UI.Xaml.Shapes.Path _storeHandleFrontPath;
     private readonly FontIcon _builderModeIcon;
+    private readonly PathIcon _homeOutlineIcon;
     private readonly PathIcon _appsOutlineIcon;
     private readonly PathIcon _libraryOutlineIcon;
     private readonly PathIcon _buildGeneralOutlineIcon;
     private readonly PathIcon _buildIconOutlineIcon;
     private readonly PathIcon _buildPatchesOutlineIcon;
     private readonly PathIcon _buildStoreOutlineIcon;
+
+    private const string HomeOutlineData =
+        "F0 M8,1.5 L1.5,6.8 V14 A0.8,0.8 0 0 0 2.3,14.8 H6.2 V10.2 H9.8 V14.8 H13.7 A0.8,0.8 0 0 0 14.5,14 V6.8 L8,1.5 Z M8,3.1 L13.3,7.4 V13.6 H11 V9 H5 V13.6 H2.7 V7.4 L8,3.1 Z";
 
     private const string AppsOutlineData =
         "F0 M2.5,1 H5.5 A1.5,1.5 0 0 1 7,2.5 V5.5 A1.5,1.5 0 0 1 5.5,7 H2.5 A1.5,1.5 0 0 1 1,5.5 V2.5 A1.5,1.5 0 0 1 2.5,1 Z M2.7,2.2 A0.5,0.5 0 0 0 2.2,2.7 V5.3 A0.5,0.5 0 0 0 2.7,5.8 H5.3 A0.5,0.5 0 0 0 5.8,5.3 V2.7 A0.5,0.5 0 0 0 5.3,2.2 Z M10.5,1 H13.5 A1.5,1.5 0 0 1 15,2.5 V5.5 A1.5,1.5 0 0 1 13.5,7 H10.5 A1.5,1.5 0 0 1 9,5.5 V2.5 A1.5,1.5 0 0 1 10.5,1 Z M10.7,2.2 A0.5,0.5 0 0 0 10.2,2.7 V5.3 A0.5,0.5 0 0 0 10.7,5.8 H13.3 A0.5,0.5 0 0 0 13.8,5.3 V2.7 A0.5,0.5 0 0 0 13.3,2.2 Z M2.5,9 H5.5 A1.5,1.5 0 0 1 7,10.5 V13.5 A1.5,1.5 0 0 1 5.5,15 H2.5 A1.5,1.5 0 0 1 1,13.5 V10.5 A1.5,1.5 0 0 1 2.5,9 Z M2.7,10.2 A0.5,0.5 0 0 0 2.2,10.7 V13.3 A0.5,0.5 0 0 0 2.7,13.8 H5.3 A0.5,0.5 0 0 0 5.8,13.3 V10.7 A0.5,0.5 0 0 0 5.3,10.2 Z M10.5,9 H13.5 A1.5,1.5 0 0 1 15,10.5 V13.5 A1.5,1.5 0 0 1 13.5,15 H10.5 A1.5,1.5 0 0 1 9,13.5 V10.5 A1.5,1.5 0 0 1 10.5,9 Z M10.7,10.2 A0.5,0.5 0 0 0 10.2,10.7 V13.3 A0.5,0.5 0 0 0 10.7,13.8 H13.3 A0.5,0.5 0 0 0 13.8,13.3 V10.7 A0.5,0.5 0 0 0 13.3,10.2 Z";
@@ -160,6 +164,7 @@ public sealed partial class MainWindow : Window
         StoreModeBtn.Content = new Viewbox { Width = 16, Height = 16, Child = storeCanvas };
         _builderModeIcon = new FontIcon { Glyph = "\uE90F", FontSize = 15 };
         BuilderModeBtn.Content = _builderModeIcon;
+        _homeOutlineIcon = LoadPathIcon(HomeOutlineData);
         _appsOutlineIcon = LoadPathIcon(AppsOutlineData);
         _libraryOutlineIcon = LoadPathIcon(LibraryOutlineData);
         _buildGeneralOutlineIcon = LoadPathIcon(BuildGeneralOutlineData);
@@ -187,8 +192,16 @@ public sealed partial class MainWindow : Window
         PopulateStoreUi();
         BuildCategoryPills();
         RenderCatalog();
+        RenderHomePage();
         UpdateExportAvailability();
-        SwitchMode("store", "apps", animate: false);
+        var devVis = UpdateService.IsDevBuild ? Visibility.Visible : Visibility.Collapsed;
+        DevBuildBadge.Visibility = devVis;
+        AboutDevBadge.Visibility = devVis;
+        HomeChangelogDevBadge.Visibility = devVis;
+        ToolTipService.SetToolTip(DevBuildBadge, $"Developer build (v{UpdateService.CurrentVersion})");
+        AboutVersionText.Text = $"v{UpdateService.CurrentVersion}";
+        HomeChangelogVersionText.Text = $"Mica Frame v{UpdateService.CurrentVersion}";
+        SwitchMode("store", "home", animate: false);
 
         _ = LoadPatchesAsync();
         _ = RefreshLibraryAsync();
@@ -486,6 +499,15 @@ public sealed partial class MainWindow : Window
 
         EyedropperHudHint.Text = L10n.T("Klik ergens om te kiezen  •  Esc om te annuleren", "Click anywhere to pick  •  Esc to cancel");
 
+        // Home
+        HomeTitleText.Text = "Home";
+        HomeCategoriesHeader.Text = L10n.T("Categorieën", "Categories");
+        HomeChangelogHeader.Text = L10n.T("Wat is er nieuw", "What's new");
+        HomeChangelogVersionText.Text = $"Mica Frame v{UpdateService.CurrentVersion}";
+        AboutVersionText.Text = $"v{UpdateService.CurrentVersion}";
+        AboutSubtitleText.Text = L10n.T("Native Windows 11 web-app studio", "Native Windows 11 web-app studio");
+        RenderHomePage();
+
         // Re-render dynamic views
         BuildCategoryPills();
         RenderCatalog();
@@ -516,6 +538,7 @@ public sealed partial class MainWindow : Window
         _storeHandleFrontPath.Stroke = storeStroke;
         _builderModeIcon.Foreground = !isStore ? accentFg : secondaryFg;
 
+        NavHomeItem.Visibility = isStore ? Visibility.Visible : Visibility.Collapsed;
         NavAppsItem.Visibility = isStore ? Visibility.Visible : Visibility.Collapsed;
         NavBuildGeneralItem.Visibility = !isStore ? Visibility.Visible : Visibility.Collapsed;
         NavBuildIconItem.Visibility = !isStore ? Visibility.Visible : Visibility.Collapsed;
@@ -526,7 +549,7 @@ public sealed partial class MainWindow : Window
         UpdateTitleBarPassthrough();
 
         var slideX = modeChanged && animate ? (isStore ? -16f : 16f) : 0f;
-        ShowPage(targetPage ?? (isStore ? "apps" : "build-general"), syncNav: true, slideX: slideX, animate: animate);
+        ShowPage(targetPage ?? (isStore ? "home" : "build-general"), syncNav: true, slideX: slideX, animate: animate);
     }
 
     private async Task LoadPatchesAsync()
@@ -568,6 +591,7 @@ public sealed partial class MainWindow : Window
             }
         }
 
+        SetPathIcon(NavHomeItem, "home", _homeOutlineIcon);
         SetPathIcon(NavAppsItem, "apps", _appsOutlineIcon);
         SetPathIcon(NavLibraryItem, "library", _libraryOutlineIcon);
         SetPathIcon(NavBuildGeneralItem, "build-general", _buildGeneralOutlineIcon);
@@ -685,6 +709,7 @@ public sealed partial class MainWindow : Window
 
         _currentPage = page;
 
+        PageHome.Visibility = page == "home" ? Visibility.Visible : Visibility.Collapsed;
         PageApps.Visibility = page == "apps" ? Visibility.Visible : Visibility.Collapsed;
         PageStoreDetail.Visibility = page == "store-detail" ? Visibility.Visible : Visibility.Collapsed;
         PageBuildGeneral.Visibility = page == "build-general" ? Visibility.Visible : Visibility.Collapsed;
@@ -718,6 +743,7 @@ public sealed partial class MainWindow : Window
             {
                 object? target = navKey switch
                 {
+                    "home" => NavHomeItem,
                     "apps" => NavAppsItem,
                     "build-general" => NavBuildGeneralItem,
                     "build-icon" => NavBuildIconItem,
@@ -726,7 +752,7 @@ public sealed partial class MainWindow : Window
                     "build-export" => NavBuildExportItem,
                     "library" => NavLibraryItem,
                     "settings" => NavSettingsItem,
-                    _ => _workspaceMode == "store" ? NavAppsItem : NavBuildGeneralItem,
+                    _ => _workspaceMode == "store" ? NavHomeItem : NavBuildGeneralItem,
                 };
                 if (target != null && !ReferenceEquals(NavView.SelectedItem, target))
                 {
@@ -739,6 +765,7 @@ public sealed partial class MainWindow : Window
         {
             UIElement activeEl = page switch
             {
+                "home" => PageHome,
                 "apps" => PageApps,
                 "store-detail" => PageStoreDetail,
                 "build-general" => PageBuildGeneral,
@@ -752,7 +779,7 @@ public sealed partial class MainWindow : Window
                 "settings-language" => PageSettingsLanguage,
                 "settings-store" => PageSettingsStore,
                 "settings-about" => PageSettingsAbout,
-                _ => PageApps,
+                _ => PageHome,
             };
             AnimatePageTransition(activeEl, slideX);
         }
@@ -1695,6 +1722,85 @@ public sealed partial class MainWindow : Window
         };
     }
 
+    private void RenderHomePage()
+    {
+        if (HomeCategoryCardsGrid == null || HomeChangelogList == null) return;
+
+        HomeCategoryCardsGrid.Items.Clear();
+        var cats = new (string key, string glyph, Color color)[]
+        {
+            ("Video & Music", "\uE714", Color.FromArgb(255, 229, 57, 53)),
+            ("Social", "\uE716", Color.FromArgb(255, 30, 136, 229)),
+            ("Productivity", "\uE821", Color.FromArgb(255, 67, 160, 71)),
+            ("AI", "\uE945", Color.FromArgb(255, 142, 36, 170)),
+        };
+
+        var primaryFg = GetThemeBrush("TextFillColorPrimaryBrush", Colors.White);
+        var cardBorder = GetThemeBrush("CardStrokeColorDefaultBrush", Colors.Transparent);
+
+        foreach (var (key, glyph, color) in cats)
+        {
+            var bg = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 1),
+                GradientStops =
+                {
+                    new GradientStop { Color = Color.FromArgb(135, color.R, color.G, color.B), Offset = 0.0 },
+                    new GradientStop { Color = Color.FromArgb(40, color.R, color.G, color.B), Offset = 1.0 },
+                },
+            };
+
+            var btn = new Button
+            {
+                Width = 205,
+                Height = 96,
+                Margin = new Thickness(0, 0, 12, 12),
+                Padding = new Thickness(18, 14, 18, 14),
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Background = bg,
+                BorderBrush = cardBorder,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(8),
+                Content = new StackPanel
+                {
+                    Spacing = 8,
+                    Children =
+                    {
+                        new FontIcon { Glyph = glyph, FontSize = 22, Foreground = primaryFg, HorizontalAlignment = HorizontalAlignment.Left },
+                        new TextBlock { Text = L10n.CategoryDisplay(key), FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = primaryFg },
+                    },
+                },
+            };
+            var catKey = key;
+            btn.Click += (_, _) =>
+            {
+                _activeCategory = catKey;
+                BuildCategoryPills();
+                RenderCatalog();
+                ShowPage("apps", syncNav: true);
+            };
+            HomeCategoryCardsGrid.Items.Add(btn);
+        }
+
+        HomeChangelogList.Children.Clear();
+        var secondaryFg = GetThemeBrush("TextFillColorSecondaryBrush", Colors.Gray);
+        var accentFg = GetThemeBrush("AccentTextFillColorPrimaryBrush", Colors.CornflowerBlue);
+        var notes = L10n.IsEn ? UpdateService.CurrentChangelogEn : UpdateService.CurrentChangelogNl;
+        foreach (var note in notes)
+        {
+            var row = new Grid { ColumnSpacing = 10 };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.Children.Add(new FontIcon { Glyph = "\uE73E", FontSize = 12, Foreground = accentFg, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 4, 0, 0) });
+            var tb = new TextBlock { Text = note, FontSize = 13, Foreground = secondaryFg, TextWrapping = TextWrapping.Wrap };
+            Grid.SetColumn(tb, 1);
+            row.Children.Add(tb);
+            HomeChangelogList.Children.Add(row);
+        }
+    }
+
     private async void StoreDetailInstall_Click(object sender, RoutedEventArgs e)
     {
         if (_activeDetailItem == null) return;
@@ -1709,6 +1815,10 @@ public sealed partial class MainWindow : Window
 
         var isReplacing = existing != null;
         StoreDetailInstallBtn.IsEnabled = false;
+        StoreDetailBuilderBtn.IsEnabled = false;
+        StoreInstallProgressPanel.Visibility = Visibility.Visible;
+        StoreInstallProgressBar.Value = 0;
+
         StoreDetailInstallBtn.Content = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -1721,12 +1831,45 @@ public sealed partial class MainWindow : Window
             },
         };
 
+        StoreInstallProgressText.Text = L10n.T("Pakket voorbereiden...", "Preparing package...");
+        StoreInstallProgressBar.Value = 15;
+        await Task.Delay(550);
+
+        StoreInstallProgressText.Text = L10n.T("Icoon & patches configureren...", "Configuring icon & patches...");
+        StoreInstallProgressBar.Value = 42;
         var cfg = await BuildStoreAppConfigAsync(item);
+        await Task.Delay(550);
+
+        StoreInstallProgressText.Text = isReplacing
+            ? L10n.T("Store-versie installeren...", "Installing Store version...")
+            : L10n.T("App bundelen & installeren...", "Bundling & installing app...");
+        StoreInstallProgressBar.Value = 72;
         var res = await RustyBridge.InstallAsync(cfg);
-        if (!res.Ok) ShowStatus(StoreDetailStatusBar, res.Message, InfoBarSeverity.Error);
+
+        if (!res.Ok)
+        {
+            StoreInstallProgressPanel.Visibility = Visibility.Collapsed;
+            ShowStatus(StoreDetailStatusBar, res.Message, InfoBarSeverity.Error);
+            StoreDetailInstallBtn.Content = GetStoreDetailActionLabel(FindInstalledMatch(item));
+            StoreDetailInstallBtn.IsEnabled = true;
+            StoreDetailBuilderBtn.IsEnabled = true;
+            return;
+        }
+
+        await Task.Delay(450);
+        StoreInstallProgressText.Text = L10n.T("Snelkoppelingen & Windows-registratie...", "Shortcuts & Windows registration...");
+        StoreInstallProgressBar.Value = 92;
         await RefreshLibraryAsync();
+        await Task.Delay(500);
+
+        StoreInstallProgressText.Text = L10n.T("Voltooid!", "Done!");
+        StoreInstallProgressBar.Value = 100;
+        await Task.Delay(450);
+
+        StoreInstallProgressPanel.Visibility = Visibility.Collapsed;
         StoreDetailInstallBtn.Content = GetStoreDetailActionLabel(FindInstalledMatch(item));
         StoreDetailInstallBtn.IsEnabled = true;
+        StoreDetailBuilderBtn.IsEnabled = true;
     }
 
     private Border CreateStoreRowCard(StoreItem item, bool flatInCard)
@@ -2870,6 +3013,7 @@ public sealed partial class MainWindow : Window
         CheckUpdatesBtn.IsEnabled = false;
         if (manual)
         {
+            AboutLogoLoadingStoryboard.Begin();
             UpdateStatusText.Text = L10n.T("Controleren op updates...", "Checking for updates...");
         }
         try
@@ -2909,6 +3053,7 @@ public sealed partial class MainWindow : Window
         }
         finally
         {
+            if (manual) AboutLogoLoadingStoryboard.Stop();
             CheckUpdatesBtn.IsEnabled = true;
         }
     }
@@ -2919,15 +3064,20 @@ public sealed partial class MainWindow : Window
         InstallAppUpdateBtn.IsEnabled = false;
         AppUpdateBannerBtn.IsEnabled = false;
         CheckUpdatesBtn.IsEnabled = false;
+        UpdateDownloadProgress.Visibility = Visibility.Visible;
+        UpdateDownloadProgress.Value = 0;
+        AboutLogoLoadingStoryboard.Begin();
         try
         {
             var progress = new Progress<double>(p =>
             {
                 var pct = (int)Math.Round(p * 100);
+                UpdateDownloadProgress.Value = pct;
                 UpdateStatusText.Text = L10n.T($"Downloaden... {pct}%", $"Downloading... {pct}%");
                 AppUpdateBanner.Message = L10n.T($"Mica Frame v{_pendingUpdate.Version} downloaden... {pct}%", $"Downloading Mica Frame v{_pendingUpdate.Version}... {pct}%");
             });
             await UpdateService.DownloadAndLaunchInstallerAsync(_pendingUpdate, progress);
+            UpdateDownloadProgress.Value = 100;
             UpdateStatusText.Text = L10n.T("Installer gestart!", "Installer launched!");
         }
         catch (Exception ex)
@@ -2936,6 +3086,7 @@ public sealed partial class MainWindow : Window
         }
         finally
         {
+            AboutLogoLoadingStoryboard.Stop();
             InstallAppUpdateBtn.IsEnabled = true;
             AppUpdateBannerBtn.IsEnabled = true;
             CheckUpdatesBtn.IsEnabled = true;
