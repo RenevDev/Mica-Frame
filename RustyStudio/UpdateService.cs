@@ -18,25 +18,23 @@ public sealed class AppUpdateInfo
 
 public static class UpdateService
 {
-    public const string CurrentVersion = "2.0.3-dev.1";
+    public const string CurrentVersion = "2.0.3-dev.2";
     public static bool IsDevBuild => CurrentVersion.Contains("-dev", StringComparison.OrdinalIgnoreCase);
 
     public static readonly string[] CurrentChangelogNl =
     {
-        "Vernieuwde Homepagina met categorie-kaarten die direct naar Apps filteren.",
-        "Changelog op de Homepagina zodat je direct ziet wat er nieuw is in elke versie.",
-        "Mooier Over-scherm met het Mica Frame-logo en download-animatie tijdens updates.",
-        "Realistischere app-installatie met stap-voor-stap voortgangsbalk.",
-        "DEV-badge rechtsbovenin de topbar op developer builds.",
+        "DEV-badge in de topbar heeft nu exact dezelfde hoogte (32px) als de Store/Builder switch.",
+        "Store-accent colorpicker en scherm-pipet geoptimaliseerd (soepel live bijwerken zonder flikkeren).",
+        "App-detailpagina vernieuwd met full-bleed achtergrondfade van boven naar beneden (zonder kaart-rand) en versie-info.",
+        "GitHub Actions release-workflow verbeterd zodat installer-assets betrouwbaar worden geüpload.",
     };
 
     public static readonly string[] CurrentChangelogEn =
     {
-        "Redesigned Home page with category cards that jump straight to filtered Apps.",
-        "Changelog card on the Home page showing what's new in the current version.",
-        "Refreshed About screen with the Mica Frame logo and animated download state.",
-        "More realistic app installation with step-by-step progress bar.",
-        "DEV badge in the top-right titlebar on developer builds.",
+        "DEV badge in the titlebar now matches the exact height (32px) of the Store/Builder switch.",
+        "Store accent color picker & screen eyedropper fixed (smooth live updates without flicker).",
+        "App detail page redesigned with a full-bleed top-to-bottom fade backdrop (no card border) and version info.",
+        "Improved GitHub Actions release workflow to reliably upload installer assets.",
     };
 
     public const string Repo = "RenevDev/Mica-Frame";

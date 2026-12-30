@@ -15,7 +15,7 @@ use tao::{
 use wry::WebViewBuilder;
 
 const MAGIC: &[u8; 8] = b"MICAFSET";
-const APP_VERSION: &str = "2.0.3-dev.1";
+const APP_VERSION: &str = "2.0.3-dev.2";
 const APP_NAME: &str = "Mica Frame";
 const UNINSTALL_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\MicaFrame";
 

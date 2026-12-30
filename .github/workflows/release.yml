@@ -46,6 +46,11 @@ jobs:
           $ver = $tag.TrimStart("v")
           $isPre = $tag -match "-dev|-beta|-alpha|-rc"
           $asset = "dist/MicaFrame-Setup-$ver.exe"
-          $args = @("release", "create", $tag, $asset, "--title", "Mica Frame $tag", "--generate-notes")
-          if ($isPre) { $args += "--prerelease" }
-          gh @args
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $asset --clobber
+          } else {
+            $args = @("release", "create", $tag, $asset, "--title", "Mica Frame $tag", "--generate-notes")
+            if ($isPre) { $args += "--prerelease" }
+            gh @args
+          }

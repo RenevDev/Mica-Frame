@@ -120,17 +120,17 @@
                 x:Name="DevBuildBadge"
                 Grid.Column="2"
                 Visibility="Collapsed"
-                Height="20"
-                CornerRadius="10"
-                Padding="8,0"
+                Height="32"
+                CornerRadius="16"
+                Padding="14,0"
                 Margin="8,0,0,0"
                 VerticalAlignment="Center"
                 Background="{ThemeResource AccentFillColorDefaultBrush}"
                 ToolTipService.ToolTip="Developer build">
                 <TextBlock
                     Text="DEV"
-                    FontSize="10"
-                    FontWeight="Bold"
+                    FontSize="12"
+                    FontWeight="SemiBold"
                     Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                     VerticalAlignment="Center" />
             </Border>
@@ -261,7 +261,7 @@
                                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20,16">
                                     <StackPanel Spacing="12">
                                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                            <TextBlock x:Name="HomeChangelogVersionText" Text="Mica Frame v2.0.3-dev.1" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="HomeChangelogVersionText" Text="Mica Frame v2.0.3-dev.2" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
                                             <Border x:Name="HomeChangelogDevBadge" Visibility="Collapsed" Height="20" CornerRadius="10" Padding="8,0" VerticalAlignment="Center" Background="{ThemeResource AccentFillColorDefaultBrush}">
                                                 <TextBlock Text="DEV" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" VerticalAlignment="Center" />
                                             </Border>
@@ -293,7 +293,7 @@
 
                         <!-- PAGE: STORE APP DETAIL -->
                         <StackPanel x:Name="PageStoreDetail" Spacing="20" Visibility="Collapsed" HorizontalAlignment="Stretch">
-                            <Border x:Name="StoreDetailHero" CornerRadius="8" Padding="28,24" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                            <Border x:Name="StoreDetailHero" CornerRadius="0" Padding="28,28,28,32" Margin="-24,-18,-28,0" BorderThickness="0">
                                 <Grid ColumnSpacing="24">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
@@ -1069,7 +1069,7 @@
                                                     <TextBlock Text="DEV" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" VerticalAlignment="Center" />
                                                 </Border>
                                             </StackPanel>
-                                            <TextBlock x:Name="AboutVersionText" Text="v2.0.3-dev.1" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <TextBlock x:Name="AboutVersionText" Text="v2.0.3-dev.2" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             <TextBlock x:Name="AboutSubtitleText" Text="Native Windows 11 web-app studio" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                                         </StackPanel>
                                     </Grid>
@@ -1123,7 +1123,7 @@
                                         <FontIcon Grid.Column="0" Glyph="&#xE896;" FontSize="20" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
                                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                             <TextBlock x:Name="CheckUpdatesRowTitle" Text="Updates" FontSize="14" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                                            <TextBlock x:Name="UpdateStatusText" Text="Huidige versie: v2.0.3-dev.1" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="UpdateStatusText" Text="Huidige versie: v2.0.3-dev.2" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                                             <ProgressBar x:Name="UpdateDownloadProgress" Visibility="Collapsed" Minimum="0" Maximum="100" Value="0" Height="4" Margin="0,4,0,0" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -1173,6 +1173,13 @@
                 </StackPanel>
             </ScrollViewer>
         </NavigationView>
+
+        <!-- Transparent click-catcher during global screen eyedropper -->
+        <Border
+            x:Name="EyedropperClickOverlay"
+            Grid.RowSpan="2"
+            Visibility="Collapsed"
+            Background="#01000000" />
 
         <!-- Global Screen Eyedropper HUD -->
         <Border

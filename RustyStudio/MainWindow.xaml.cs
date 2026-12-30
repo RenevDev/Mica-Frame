@@ -102,6 +102,7 @@ public sealed partial class MainWindow : Window
     private string _lightCaptionColor = "#FFFFFF";
     private Color _storeAccentColor = Color.FromArgb(255, 58, 74, 110);
     private bool _updatingStoreColorPickers;
+    private Border? _storePreviewTopArea;
     private AppUpdateInfo? _pendingUpdate;
 
     private readonly Microsoft.UI.Xaml.Shapes.Path _storeHandleBackPath;
@@ -891,13 +892,32 @@ public sealed partial class MainWindow : Window
         if (_currentPage == "build-store") RefreshStoreMetaPreview();
     }
 
+    private void UpdateStorePreviewAccentBrush(Color accent)
+    {
+        if (_storePreviewTopArea == null)
+        {
+            RefreshStoreMetaPreview();
+            return;
+        }
+        _storePreviewTopArea.Background = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1),
+            GradientStops =
+            {
+                new GradientStop { Color = Color.FromArgb(150, accent.R, accent.G, accent.B), Offset = 0.0 },
+                new GradientStop { Color = Color.FromArgb(45, accent.R, accent.G, accent.B), Offset = 1.0 },
+            },
+        };
+    }
+
     private void BuildStoreAccentPicker_ColorChanged(ColorPicker sender, ColorChangedEventArgs args)
     {
         if (_updatingStoreColorPickers) return;
         _storeAccentColor = args.NewColor;
         BuildStoreAccentHexText.Text = $"#{_storeAccentColor.R:X2}{_storeAccentColor.G:X2}{_storeAccentColor.B:X2}";
         BuildStoreAccentSwatch.Background = new SolidColorBrush(_storeAccentColor);
-        RefreshStoreMetaPreview();
+        UpdateStorePreviewAccentBrush(_storeAccentColor);
     }
 
     private void RefreshStoreMetaPreview()
@@ -928,9 +948,22 @@ public sealed partial class MainWindow : Window
 
         // Replace raw top-area icon with the exact styled icon (Background, Radius, Zoom) from Builder > Icon
         RefreshIconPreview();
+        _storePreviewTopArea = null;
         if (tile.Content is Grid stack && stack.Children.Count > 0 && stack.Children[0] is Border topArea)
         {
+            _storePreviewTopArea = topArea;
             var zoom = IconZoomSlider.Value / 100.0;
+            var previewImg = new Image
+            {
+                Width = 64,
+                Height = 64,
+                Stretch = Stretch.Uniform,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                RenderTransform = new ScaleTransform { CenterX = 32, CenterY = 32, ScaleX = zoom, ScaleY = zoom },
+            };
+            previewImg.Source = IconPreviewImage.Source ?? (!string.IsNullOrEmpty(iconUrl) ? CreateIconSource(iconUrl, previewImg, rawUrl) : null);
+
             var styledFrame = new Border
             {
                 Width = 64,
@@ -939,16 +972,7 @@ public sealed partial class MainWindow : Window
                 Background = ResolveIconBgBrush(),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
-                Child = new Image
-                {
-                    Width = 64,
-                    Height = 64,
-                    Stretch = Stretch.Uniform,
-                    Source = IconPreviewImage.Source,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    RenderTransform = new ScaleTransform { CenterX = 32, CenterY = 32, ScaleX = zoom, ScaleY = zoom },
-                },
+                Child = previewImg,
             };
             topArea.Child = styledFrame;
         }
@@ -1048,19 +1072,19 @@ public sealed partial class MainWindow : Window
                 _storeAccentColor = c;
                 BuildStoreAccentHexText.Text = $"#{c.R:X2}{c.G:X2}{c.B:X2}";
                 BuildStoreAccentSwatch.Background = new SolidColorBrush(c);
-                RefreshStoreMetaPreview();
+                UpdateStorePreviewAccentBrush(c);
             },
             onCommit: c =>
             {
                 _storeAccentColor = c;
                 SyncStoreMetaColorUi();
-                RefreshStoreMetaPreview();
+                UpdateStorePreviewAccentBrush(c);
             },
             onCancel: () =>
             {
                 _storeAccentColor = previous;
                 SyncStoreMetaColorUi();
-                RefreshStoreMetaPreview();
+                UpdateStorePreviewAccentBrush(previous);
             });
     }
 
@@ -1072,6 +1096,7 @@ public sealed partial class MainWindow : Window
         _eyedropperPreview = onPreview;
         _eyedropperCommit = onCommit;
         _eyedropperCancel = onCancel;
+        EyedropperClickOverlay.Visibility = Visibility.Visible;
         EyedropperHud.Visibility = Visibility.Visible;
 
         _eyedropperTimer = DispatcherQueue.CreateTimer();
@@ -1136,6 +1161,10 @@ public sealed partial class MainWindow : Window
         {
             _eyedropperTimer.Stop();
             _eyedropperTimer = null;
+        }
+        if (EyedropperClickOverlay != null)
+        {
+            EyedropperClickOverlay.Visibility = Visibility.Collapsed;
         }
         if (EyedropperHud != null)
         {
@@ -1550,7 +1579,19 @@ public sealed partial class MainWindow : Window
         StoreDetailOfficialHost.Child = item.IsOfficialSource
             ? CreateOfficialBadge()
             : null;
-        StoreDetailMeta.Text = $"{item.Author}  •  {L10n.CategoryDisplay(item.Category)}";
+        var installed = FindInstalledMatch(item);
+        var runtimeVer = !string.IsNullOrWhiteSpace(installed?.RuntimeVersion) ? installed!.RuntimeVersion : "2.0.1";
+        var metaParts = new List<string>
+        {
+            item.Author,
+            L10n.CategoryDisplay(item.Category),
+            $"Runtime v{runtimeVer}",
+        };
+        if (!string.IsNullOrWhiteSpace(item.PackageHash))
+        {
+            metaParts.Add($"#{item.PackageHash[..Math.Min(6, item.PackageHash.Length)]}");
+        }
+        StoreDetailMeta.Text = string.Join("  •  ", metaParts);
         StoreDetailDesc.Text = item.Description;
         StoreDetailIcon.Source = CreateIconSource(item.IconUrl, StoreDetailIcon, item.Url);
         StoreDetailStatusBar.IsOpen = false;
@@ -1559,15 +1600,15 @@ public sealed partial class MainWindow : Window
         StoreDetailHero.Background = new LinearGradientBrush
         {
             StartPoint = new Point(0, 0),
-            EndPoint = new Point(1, 1),
+            EndPoint = new Point(0, 1),
             GradientStops =
             {
-                new GradientStop { Color = Color.FromArgb(150, accent.R, accent.G, accent.B), Offset = 0.0 },
-                new GradientStop { Color = Color.FromArgb(40, accent.R, accent.G, accent.B), Offset = 1.0 },
+                new GradientStop { Color = Color.FromArgb(155, accent.R, accent.G, accent.B), Offset = 0.0 },
+                new GradientStop { Color = Color.FromArgb(65, accent.R, accent.G, accent.B), Offset = 0.55 },
+                new GradientStop { Color = Color.FromArgb(0, accent.R, accent.G, accent.B), Offset = 1.0 },
             },
         };
 
-        var installed = FindInstalledMatch(item);
         StoreDetailInstallBtn.Content = GetStoreDetailActionLabel(installed);
         StoreDetailInstallBtn.IsEnabled = true;
 
